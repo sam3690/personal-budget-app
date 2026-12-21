@@ -78,7 +78,7 @@ const s=StyleSheet.create({
  joyFoot:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:12,zIndex:2},
  joyFootText:{fontSize:10,color:'#F4EAFB',fontWeight:'700'},
  joyArrow:{width:29,height:29,borderRadius:15,backgroundColor:'#EADDF6',alignItems:'center',justifyContent:'center'},
- joyBlob:{position:'absolute,width:150,height:150,borderRadius:80,borderWidth:19,borderColor:'rgba(255,255,255,.09)',right:-65,bottom:-90},
+ joyBlob:{position:'absolute',width:150,height:150,borderRadius:80,borderWidth:19,borderColor:'rgba(255,255,255,.09)',right:-65,bottom:-90},
  joyBlobSmall:{position:'absolute',width:64,height:64,borderRadius:34,backgroundColor:'rgba(255,255,255,.07)',right:30,top:65},
  treatCard:{backgroundColor:'#F4B900',borderRadius:26,padding:18,minHeight:143,overflow:'hidden',shadowColor:'#C18D14',shadowOffset:{width:0,height:7},shadowOpacity:.17,shadowRadius:13,elevation:3},
  treatTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',zIndex:2},
