@@ -5,7 +5,7 @@ import { Screen, money } from '@/components/ui';
 import { colors } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
-function RoundAction({ icon, label, href }: { icon: keyof typeof Ionicons.glyphMap; label: string; href: '/(tabs)/transactions' | '/(tabs)/budget' | '/(tabs)/savings' }) {
+function RoundAction({ icon, label, href }: { icon: keyof typeof Ionicons.glyphMap; label: string; href: '/(tabs)/index' | '/(tabs)/transactions' | '/(tabs)/budget' | '/(tabs)/savings' }) {
   return <Link href={href} asChild><Pressable style={({pressed})=>[s.roundAction,pressed&&{transform:[{scale:.96}]}]}><View style={s.roundIcon}><Ionicons name={icon} size={18} color={colors.ink}/></View><Text style={s.roundLabel}>{label}</Text></Pressable></Link>;
 }
 export default function Home() {
