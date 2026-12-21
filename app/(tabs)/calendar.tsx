@@ -36,7 +36,7 @@ export default function CalendarScreen(){
   setTitle('');setAmount('');
  };
  const selectedDate=fromKey(selected);
- return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+ return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
   <PageTitle eyebrow="MAKE ROOM FOR GOOD THINGS" title="Your calendar" subtitle="Plan little moments before they happen."/>
   <View style={s.monthHead}>
    <Pressable accessibilityRole="button" accessibilityLabel="Previous month" onPress={()=>moveMonth(-1)} style={s.monthArrow}><Ionicons name="chevron-back" size={19} color={colors.ink}/></Pressable>
