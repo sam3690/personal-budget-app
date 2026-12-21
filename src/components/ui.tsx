@@ -5,6 +5,8 @@ import {
   Text,
   TextInput,
   type TextInputProps,
+  type StyleProp,
+  type ViewStyle,
   View,
 } from 'react-native';
 import { colors } from '@/theme';
@@ -34,7 +36,7 @@ export function PageTitle({
 export function Card({
   children,
   style,
-}: React.PropsWithChildren<{ style?: object }>) {
+}: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   return <View style={[s.card, style]}>{children}</View>;
 }
 
