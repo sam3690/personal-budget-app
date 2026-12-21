@@ -16,25 +16,33 @@ function FloatingNotchBar({ state, descriptors, navigation }: BottomTabBarProps)
   const [barWidth, setBarWidth] = useState(0);
   const slide = useRef(new Animated.Value(state.index)).current;
   const pop = useRef(new Animated.Value(1)).current;
+  const stretchX = useRef(new Animated.Value(1)).current;
   const visibleRoutes = state.routes.filter(route => descriptors[route.key]?.options.href !== null);
   const activeVisibleIndex = Math.max(0, visibleRoutes.findIndex(route => route.key === state.routes[state.index]?.key));
-  const slotWidth = barWidth && visibleRoutes.length ? barWidth / visibleRoutes.length : 0;
+  const slotWidth = barWidth && visibleRoutes.length ? (barWidth - 10) / visibleRoutes.length : 0;
 
   useEffect(() => {
     Animated.spring(slide, {
       toValue: activeVisibleIndex,
-      damping: 17,
-      stiffness: 145,
-      mass: 0.8,
+      damping: 21,
+      stiffness: 125,
+      mass: 0.85,
       useNativeDriver: true,
     }).start();
-    pop.setValue(0.82);
-    Animated.spring(pop, { toValue: 1, damping: 9, stiffness: 190, useNativeDriver: true }).start();
-  }, [activeVisibleIndex, slide, pop]);
+    pop.setValue(0.88);
+    stretchX.setValue(1.12);
+    Animated.parallel([
+      Animated.spring(pop, { toValue: 1, damping: 13, stiffness: 170, useNativeDriver: true }),
+      Animated.sequence([
+        Animated.timing(stretchX, { toValue: 0.88, duration: 100, useNativeDriver: true }),
+        Animated.spring(stretchX, { toValue: 1, damping: 12, stiffness: 180, useNativeDriver: true }),
+      ]),
+    ]).start();
+  }, [activeVisibleIndex, slide, pop, stretchX]);
 
   const bubbleX = slide.interpolate({
     inputRange: [0, Math.max(1, visibleRoutes.length - 1)],
-    outputRange: [0, Math.max(0, slotWidth * (visibleRoutes.length - 1))],
+    outputRange: [5, Math.max(5, slotWidth * (visibleRoutes.length - 1) + 5)],
     extrapolate: 'clamp',
   });
 
@@ -55,7 +63,7 @@ function FloatingNotchBar({ state, descriptors, navigation }: BottomTabBarProps)
               },
             ]}
           >
-            <Animated.View style={[styles.notchHalo, { transform: [{ scale: pop }] }]}>
+            <Animated.View style={[styles.notchHalo, { transform: [{ scale: pop }, { scaleX: stretchX }] }]}>
               <View style={styles.activeBubble}>
                 <Ionicons
                   name={tabIcons[visibleRoutes[activeVisibleIndex]?.name] ?? 'ellipse-outline'}
@@ -143,17 +151,17 @@ const styles = StyleSheet.create({
   },
   movingNotch: {
     position: 'absolute',
-    top: -29,
+    top: -31,
     left: 0,
-    height: 65,
+    height: 68,
     alignItems: 'center',
     justifyContent: 'flex-start',
     zIndex: 2,
   },
   notchHalo: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
@@ -163,8 +171,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
   },
   activeBubble: {
-    width: 49,
-    height: 49,
+    width: 50,
+    height: 50,
     borderRadius: 25,
     backgroundColor: colors.accent,
     borderWidth: 3,
