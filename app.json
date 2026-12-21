@@ -1,0 +1,1 @@
+{"expo":{"name":"PocketBudget","slug":"pocketbudget","scheme":"pocketbudget","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light","newArchEnabled":true,"ios":{"supportsTablet":true,"bundleIdentifier":"com.sam3690.pocketbudget"},"android":{"package":"com.sam3690.pocketbudget"},"web":{"bundler":"metro"},"plugins":["expo-router"]}}
