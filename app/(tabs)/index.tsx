@@ -46,6 +46,12 @@ export default function Home() {
   <View style={s.quickRow}>
    {[{icon:'wallet-outline',label:'Wallet',href:'/(tabs)/transactions'},{icon:'pie-chart-outline',label:'Budget',href:'/(tabs)/budget'},{icon:'leaf-outline',label:'Savings',href:'/(tabs)/savings'},{icon:'calendar-outline',label:'Plans',href:'/(tabs)/calendar'}].map(item=><Link key={item.label} href={item.href as any} asChild><Pressable style={s.quick}><View style={s.quickIcon}><Ionicons name={item.icon as any} size={19} color={colors.accentDeep}/></View><Text style={s.quickLabel}>{item.label}</Text></Pressable></Link>)}
   </View>
+  <View style={s.moreTools}>
+   <Link href="/(tabs)/budget" asChild><Pressable style={s.tool}><Ionicons name="pie-chart-outline" size={16} color={colors.accent}/><Text style={s.toolText}>Budget limits</Text><Ionicons name="chevron-forward" size={14} color={colors.muted}/></Pressable></Link>
+   <Link href="/(tabs)/savings" asChild><Pressable style={s.tool}><Ionicons name="leaf-outline" size={16} color={colors.sage}/><Text style={s.toolText}>Savings goals</Text><Ionicons name="chevron-forward" size={14} color={colors.muted}/></Pressable></Link>
+   <Link href="/(tabs)/reports" asChild><Pressable style={s.tool}><Ionicons name="stats-chart-outline" size={16} color={colors.sky}/><Text style={s.toolText}>Monthly reports</Text><Ionicons name="chevron-forward" size={14} color={colors.muted}/></Pressable></Link>
+   <Link href="/(tabs)/settings" asChild><Pressable style={s.tool}><Ionicons name="options-outline" size={16} color={colors.muted}/><Text style={s.toolText}>Settings</Text><Ionicons name="chevron-forward" size={14} color={colors.muted}/></Pressable></Link>
+  </View>
   <SectionTitle action="THIS MONTH">Recent spending</SectionTitle>
   {recent.length===0?<View style={s.empty}><Text style={s.emptyTitle}>Your story starts here.</Text><Text style={s.emptySub}>Add your first expense and watch your money find its rhythm.</Text></View>:recent.map(t=><View key={t.id} style={s.recent}><View style={s.recentIcon}><Ionicons name={t.kind==='income'?'arrow-down':'arrow-up'} size={17} color={t.kind==='income'?colors.sage:colors.accent}/></View><View style={{flex:1}}><Text style={s.recentTitle}>{t.title}</Text><Text style={s.recentMeta}>{categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized'}</Text></View><Text style={s.recentAmount}>{t.kind==='income'?'+':'−'}{money(t.amount)}</Text></View>)}
   <SectionTitle>Where it goes</SectionTitle>
@@ -100,6 +106,9 @@ const s=StyleSheet.create({
  treatCaption:{fontSize:10,color:'#705A30'},
  treatButton:{marginTop:13,backgroundColor:'#FFE49A',borderRadius:15,paddingVertical:11,paddingHorizontal:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  treatButtonText:{fontFamily:fontBold,fontSize:17,color:colors.ink},
+ moreTools:{marginTop:13,backgroundColor:colors.surface,borderRadius:19,paddingHorizontal:13,borderWidth:1,borderColor:'#EAE2D2'},
+ tool:{flexDirection:'row',alignItems:'center',gap:10,minHeight:43,borderBottomWidth:1,borderBottomColor:'#EEE7D9'},
+ toolText:{flex:1,fontFamily:fontBold,fontSize:16,color:colors.ink},
  quickRow:{flexDirection:'row',justifyContent:'space-between',marginTop:19},
  quick:{width:'23%',alignItems:'center'},
  quickIcon:{width:48,height:48,borderRadius:18,backgroundColor:'#EEE7D8',alignItems:'center',justifyContent:'center'},
