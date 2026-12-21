@@ -1,1 +1,17 @@
-export const colors={background:'#0B1210',surface:'#121D19',surfaceRaised:'#192720',border:'#26372F',text:'#F1F5F2',muted:'#91A49A',accent:'#9BE7B2',danger:'#F18B83',warning:'#E8C783'};
+export const colors = {
+  background: '#08110E',
+  surface: '#111D18',
+  surfaceRaised: '#1A2A23',
+  border: '#263A30',
+  text: '#F4F7F4',
+  muted: '#91A49A',
+  accent: '#A7F3C0',
+  accentDeep: '#244B37',
+  danger: '#FF8F86',
+  warning: '#F4C779',
+  blue: '#8DBBFF',
+  purple: '#C1A2FF',
+  pink: '#F4A8C6',
+  orange: '#F4B27A',
+  teal: '#76D9CE',
+};
