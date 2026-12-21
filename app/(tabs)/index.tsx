@@ -47,10 +47,10 @@ export default function Home() {
       <View style={s.glow}/>
     </View>
     <View style={s.quickRow}>
-      <Link href="/(tabs)/transactions" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#203D2D'}]}><Ionicons name="add" size={20} color={colors.accent}/></View><Text style={s.quickText}>Add entry</Text></Pressable></Link>
-      <Link href="/(tabs)/budget" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#26334B'}]}><Ionicons name="pie-chart" size={18} color={colors.blue}/></View><Text style={s.quickText}>My budget</Text></Pressable></Link>
-      <Link href="/(tabs)/savings" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#3B2D45'}]}><Ionicons name="leaf" size={18} color={colors.purple}/></View><Text style={s.quickText}>Savings</Text></Pressable></Link>
-      <Link href="/(tabs)/transactions" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#49372A'}]}><Ionicons name="list" size={18} color={colors.orange}/></View><Text style={s.quickText}>History</Text></Pressable></Link>
+      <Link href="/(tabs)/transactions" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#E6F0E4'}]}><Ionicons name="add" size={20} color={colors.accent}/></View><Text style={s.quickText}>Add entry</Text></Pressable></Link>
+      <Link href="/(tabs)/budget" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#E2EFF4'}]}><Ionicons name="pie-chart" size={18} color={colors.blue}/></View><Text style={s.quickText}>My budget</Text></Pressable></Link>
+      <Link href="/(tabs)/savings" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#EEE4F5'}]}><Ionicons name="leaf" size={18} color={colors.purple}/></View><Text style={s.quickText}>Savings</Text></Pressable></Link>
+      <Link href="/(tabs)/transactions" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#F8E9C8'}]}><Ionicons name="list" size={18} color={colors.orange}/></View><Text style={s.quickText}>History</Text></Pressable></Link>
     </View>
     <View style={s.sectionHeader}><Text style={s.sectionTitle}>Spending overview</Text><Text style={s.sectionMeta}>LAST 7 DAYS</Text></View>
     <Card style={s.chartCard}>
@@ -79,24 +79,24 @@ const s=StyleSheet.create({
  title:{color:colors.text,fontSize:24,fontWeight:'800',letterSpacing:-0.7,marginTop:5},
  month:{color:colors.muted,fontSize:12,marginTop:4},
  avatar:{width:44,height:44,borderRadius:16,backgroundColor:'#1A3025',borderWidth:1,borderColor:'#31533D',alignItems:'center',justifyContent:'center'},
- balanceCard:{backgroundColor:'#183526',borderColor:'#315B40',borderWidth:1,borderRadius:26,padding:20,overflow:'hidden'},
+ balanceCard:{backgroundColor:colors.accent,borderColor:'#A77BCF',borderWidth:1,borderRadius:26,padding:20,overflow:'hidden'},
  balanceTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
- balanceLabel:{color:'#B7D9C1',fontSize:9,fontWeight:'900',letterSpacing:1.5},
- live:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#244A34',paddingHorizontal:9,paddingVertical:6,borderRadius:20},
+ balanceLabel:{color:'#F0E5FA',fontSize:9,fontWeight:'900',letterSpacing:1.5},
+ live:{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'#A77BCF',paddingHorizontal:9,paddingVertical:6,borderRadius:20},
  liveDot:{width:6,height:6,borderRadius:4,backgroundColor:colors.accent},
- liveText:{color:'#C6E8CF',fontSize:8,fontWeight:'800',letterSpacing:0.7},
- balance:{color:'#F6FFF8',fontSize:31,fontWeight:'900',letterSpacing:-1,marginTop:13},
- balanceHint:{color:'#B2CDB9',fontSize:11,marginTop:5},
- balanceRule:{height:1,backgroundColor:'#3B6047',marginVertical:17},
+ liveText:{color:'#FFFFFF',fontSize:8,fontWeight:'800',letterSpacing:0.7},
+ balance:{color:'#FFFFFF',fontSize:31,fontWeight:'900',letterSpacing:-1,marginTop:13},
+ balanceHint:{color:'#E9DDF4',fontSize:11,marginTop:5},
+ balanceRule:{height:1,backgroundColor:'#B58AD8',marginVertical:17},
  balanceStats:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
  miniLabel:{color:'#9FC1A9',fontSize:8,fontWeight:'800',letterSpacing:1},
  miniValue:{color:'#F0FAF2',fontSize:12,fontWeight:'800',marginTop:5},
  statDivider:{height:29,width:1,backgroundColor:'#42664D'},
- glow:{position:'absolute',width:180,height:180,borderRadius:100,backgroundColor:'#2C5A3A',opacity:0.22,right:-90,bottom:-115},
+ glow:{position:'absolute',width:180,height:180,borderRadius:100,backgroundColor:'#C9A9E3',opacity:0.22,right:-90,bottom:-115},
  quickRow:{flexDirection:'row',justifyContent:'space-between',marginTop:16,marginBottom:6},
  quick:{alignItems:'center',width:'24%'},
  quickIcon:{width:49,height:49,borderRadius:17,alignItems:'center',justifyContent:'center'},
- quickText:{color:'#BDCBC2',fontSize:10,fontWeight:'700',marginTop:7},
+ quickText:{color:colors.muted,fontSize:10,fontWeight:'700',marginTop:7},
  sectionHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:22,marginBottom:11},
  sectionTitle:{color:colors.text,fontSize:16,fontWeight:'800',letterSpacing:-0.3},
  sectionMeta:{color:colors.muted,fontSize:8,fontWeight:'800',letterSpacing:1},
@@ -105,11 +105,11 @@ const s=StyleSheet.create({
  chartHeader:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
  chartCaption:{color:colors.muted,fontSize:8,fontWeight:'900',letterSpacing:1.3},
  chartTotal:{color:colors.text,fontSize:19,fontWeight:'800',marginTop:5},
- chartBadge:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#1D3428',paddingHorizontal:9,paddingVertical:6,borderRadius:20},
+ chartBadge:{flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#F0E5FA',paddingHorizontal:9,paddingVertical:6,borderRadius:20},
  chartBadgeText:{color:colors.accent,fontSize:9,fontWeight:'700'},
  bars:{height:105,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end',marginTop:15},
  barColumn:{flex:1,alignItems:'center',height:'100%',justifyContent:'flex-end'},
- barTrack:{height:78,width:17,justifyContent:'flex-end',backgroundColor:'#1B2B23',borderRadius:9,overflow:'hidden'},
+ barTrack:{height:78,width:17,justifyContent:'flex-end',backgroundColor:'#EEE8DC',borderRadius:9,overflow:'hidden'},
  bar:{width:'100%',borderRadius:9,minHeight:3},
  barLabel:{color:colors.muted,fontSize:9,marginTop:7,fontWeight:'700'},
  breakdownCard:{padding:17},
