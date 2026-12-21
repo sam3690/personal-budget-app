@@ -52,6 +52,7 @@ export default function Home() {
       <Link href="/(tabs)/savings" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#EEE4F5'}]}><Ionicons name="leaf" size={18} color={colors.purple}/></View><Text style={s.quickText}>Savings</Text></Pressable></Link>
       <Link href="/(tabs)/transactions" asChild><Pressable style={s.quick}><View style={[s.quickIcon,{backgroundColor:'#F8E9C8'}]}><Ionicons name="list" size={18} color={colors.orange}/></View><Text style={s.quickText}>History</Text></Pressable></Link>
     </View>
+    <Link href="/(tabs)/transactions" asChild><Pressable style={s.joyCard}><View style={s.joyTop}><View><Text style={s.joyEyebrow}>A LITTLE ROOM FOR JOY</Text><Text style={s.joyTitle}>Make a little moment.</Text></View><View style={s.joyArrow}><Ionicons name="arrow-up" size={20} color={colors.text}/></View></View><Text style={s.joySub}>Log a coffee, a date, or something that made your day.</Text><View style={s.joyAction}><Text style={s.joyActionText}>Add an expense</Text><Ionicons name="sparkles" size={14} color={colors.text}/></View><View style={s.joyOrb}/></Pressable></Link>
     <View style={s.sectionHeader}><Text style={s.sectionTitle}>Spending overview</Text><Text style={s.sectionMeta}>LAST 7 DAYS</Text></View>
     <Card style={s.chartCard}>
       <View style={s.chartHeader}><View><Text style={s.chartCaption}>DAILY EXPENSES</Text><Text style={s.chartTotal}>{money(week.reduce((a,d)=>a+d.value,0))}</Text></View><View style={s.chartBadge}><Ionicons name="trending-down" size={14} color={colors.accent}/><Text style={s.chartBadgeText}>7 days</Text></View></View>
@@ -97,6 +98,15 @@ const s=StyleSheet.create({
  quick:{alignItems:'center',width:'24%'},
  quickIcon:{width:49,height:49,borderRadius:17,alignItems:'center',justifyContent:'center'},
  quickText:{color:colors.muted,fontSize:10,fontWeight:'700',marginTop:7},
+ joyCard:{backgroundColor:colors.yellow,borderRadius:25,padding:18,marginTop:14,overflow:'hidden',minHeight:156,shadowColor:'#B98518',shadowOffset:{width:0,height:7},shadowOpacity:0.16,shadowRadius:14,elevation:3},
+ joyTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+ joyEyebrow:{color:'#6B4A13',fontSize:8,fontWeight:'900',letterSpacing:1.3},
+ joyTitle:{color:'#332719',fontSize:20,fontWeight:'900',letterSpacing:-0.6,marginTop:7},
+ joyArrow:{width:39,height:39,borderRadius:20,backgroundColor:'#FFF6DA',alignItems:'center',justifyContent:'center'},
+ joySub:{color:'#705426',fontSize:10,lineHeight:15,marginTop:8,maxWidth:'78%'},
+ joyAction:{flexDirection:'row',alignItems:'center',gap:8,alignSelf:'flex-start',backgroundColor:'#FFF0C5',paddingHorizontal:13,paddingVertical:9,borderRadius:14,marginTop:12},
+ joyActionText:{color:'#4B3518',fontSize:10,fontWeight:'900'},
+ joyOrb:{position:'absolute',width:95,height:95,borderRadius:50,borderWidth:14,borderColor:'rgba(255,255,255,0.16)',right:-32,bottom:-50},
  sectionHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:22,marginBottom:11},
  sectionTitle:{color:colors.text,fontSize:16,fontWeight:'800',letterSpacing:-0.3},
  sectionMeta:{color:colors.muted,fontSize:8,fontWeight:'800',letterSpacing:1},
