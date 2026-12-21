@@ -17,7 +17,7 @@ export default function TransactionsScreen(){
  const spent=thisMonth.filter(t=>t.kind==='expense').reduce((a,t)=>a+t.amount,0),income=thisMonth.filter(t=>t.kind==='income').reduce((a,t)=>a+t.amount,0);
  return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <PageTitle eyebrow="MONEY IN MOTION" title="Activity" subtitle="Every expense and income, in one place."/>
-  <WaveCard color={colors.purple} style={s.metrics} padding={16}><View style={s.metric}><Text style={s.metricLabel}>MONEY OUT</Text><Text style={s.metricValue}>{money(spent)}</Text></View><View style={s.metricLine}/><View style={s.metric}><Text style={s.metricLabel}>MONEY IN</Text><Text style={[s.metricValue,{color:colors.accent}]}>{money(income)}</Text></View></View>
+  <WaveCard color={colors.purple} style={s.metrics} padding={16}><View style={s.metric}><Text style={s.metricLabel}>MONEY OUT</Text><Text style={s.metricValue}>{money(spent)}</Text></View><View style={s.metricLine}/><View style={s.metric}><Text style={s.metricLabel}>MONEY IN</Text><Text style={[s.metricValue,{color:colors.white}]}>{money(income)}</Text></View></WaveCard>
   <Text style={s.heading}>{editing?'Edit entry':'Add a transaction'}</Text><Card>
    <View style={s.switch}>{(['expense','income'] as const).map(k=><Text key={k} onPress={()=>{setKind(k);setCategoryId(categories.find(c=>c.kind===k)?.id??'')}} style={[s.switchItem,kind===k&&s.selected]}>{k==='expense'?'Expense':'Income'}</Text>)}</View>
    <Text style={s.label}>WHAT WAS IT FOR?</Text><Field value={title} onChangeText={setTitle} placeholder="e.g. Dinner, groceries..."/>
