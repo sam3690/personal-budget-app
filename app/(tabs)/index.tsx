@@ -19,7 +19,9 @@ export default function Home() {
  const monthTx=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
  const expenses=monthTx.filter(t=>t.kind==='expense'),income=monthTx.filter(t=>t.kind==='income');
  const spent=expenses.reduce((a,t)=>a+t.amount,0),extra=income.reduce((a,t)=>a+t.amount,0);
- const salary=salaryOverrides[month]??monthlyIncome;\n const payroll=payrollByMonth[month]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};\n const reimbursement=payroll.reimbursementReceived?payroll.reimbursementExpected:0;
+ const salary=salaryOverrides[month]??monthlyIncome;
+ const payroll=payrollByMonth[month]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};
+ const reimbursement=payroll.reimbursementReceived?payroll.reimbursementExpected:0;
  const entries=savingsEntries.filter(e=>new Date(e.date)>=start&&new Date(e.date)<end);
  const saved=entries.filter(e=>e.kind==='contribution').reduce((a,e)=>a+e.amount,0)-entries.filter(e=>e.kind==='withdrawal').reduce((a,e)=>a+e.amount,0);
  const budget=categories.filter(c=>c.kind==='expense').reduce((a,c)=>a+c.monthlyBudget,0);
