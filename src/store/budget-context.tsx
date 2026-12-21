@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export type Category = { id: string; name: string; monthlyBudget: number; color: string; kind: 'expense' | 'income' };
 export type Transaction = { id: string; title: string; categoryId: string; amount: number; date: string; kind: 'expense' | 'income'; paymentMethod: string; notes: string };
@@ -40,16 +40,16 @@ const initial: State = { mascot: null, plannedExpenses: [], monthlyIncome: 47000
 const C = createContext<Ctx | null>(null);
 const id = () => 'pb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8);
 export function BudgetProvider({children}: React.PropsWithChildren) {
-  const [state,setState] = useState<State>(initial); const [loaded,setLoaded] = useState(false);
+  const [state,setState] = useState<State>(initial); const [loaded,setLoaded] = useState(false);\n  const writeQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(()=>{let active=true; AsyncStorage.getItem(KEY).then(raw=>{if(!active||!raw)return;try{const saved=JSON.parse(raw) as Partial<State>;setState({...initial,...saved,payrollByMonth:saved.payrollByMonth??{},plannedExpenses:saved.plannedExpenses??[],categories:saved.categories??initial.categories,transactions:(saved.transactions??[]).map((t:any)=>({...t,categoryId:t.categoryId??starterCategories.find(c=>c.name===t.category)?.id??starterCategories[0].id,paymentMethod:t.paymentMethod??'Cash',notes:t.notes??''}))})}catch{setState(initial)}}).catch(()=>{}).finally(()=>{if(active)setLoaded(true)});return()=>{active=false}},[]);
-  useEffect(()=>{if(loaded)AsyncStorage.setItem(KEY,JSON.stringify(state)).catch(()=>{})},[state,loaded]);
+  useEffect(()=>{if(loaded){const snapshot=JSON.stringify(state);writeQueue.current=writeQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem(KEY,snapshot)).catch(()=>{});}},[state,loaded]);
   const value = useMemo<Ctx>(()=>({...state,loaded,
     addTransaction:t=>setState(s=>({...s,transactions:[{...t,id:id(),date:t.date??new Date().toISOString()},...s.transactions]})),
     updateTransaction:(transactionId,t)=>setState(s=>({...s,transactions:s.transactions.map(x=>x.id===transactionId?{...t,id:x.id,date:t.date??x.date}:x)})),
     deleteTransaction:transactionId=>setState(s=>({...s,transactions:s.transactions.filter(x=>x.id!==transactionId)})),
     addCategory:c=>setState(s=>({...s,categories:[...s.categories,{...c,id:id()}]})),
     updateCategory:(categoryId,c)=>setState(s=>({...s,categories:s.categories.map(x=>x.id===categoryId?{...c,id:x.id}:x)})),
-    deleteCategory:categoryId=>setState(s=>({...s,categories:s.categories.filter(x=>x.id!==categoryId)})),
+    deleteCategory:categoryId=>setState(s=>({...s,categories:s.categories.filter(x=>x.id!==categoryId),transactions:s.transactions.map(t=>t.categoryId===categoryId?{...t,categoryId:''}:t),plannedExpenses:s.plannedExpenses.map(p=>p.categoryId===categoryId?{...p,categoryId:''}:p)})),
     updateIncome:n=>setState(s=>({...s,monthlyIncome:n})),
     setSalaryOverride:(month,n)=>setState(s=>{const overrides={...s.salaryOverrides};if(n===null)delete overrides[month];else overrides[month]=n;return {...s,salaryOverrides:overrides}}),
     setPayrollMonth:(month,settings)=>setState(s=>({...s,payrollByMonth:{...s.payrollByMonth,[month]:settings}})),
