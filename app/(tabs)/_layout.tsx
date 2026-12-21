@@ -1,3 +1,50 @@
-import { Tabs } from 'expo-router';import { Ionicons } from '@expo/vector-icons';import { colors } from '@/theme';
-const icons:any={index:'grid-outline',transactions:'swap-horizontal-outline',budget:'pie-chart-outline',savings:'wallet-outline',settings:'settings-outline'};
-export default function TabLayout(){return <Tabs screenOptions={({route})=>({headerShown:false,tabBarActiveTintColor:colors.accent,tabBarInactiveTintColor:colors.muted,tabBarStyle:{backgroundColor:colors.surface,borderTopColor:colors.border,height:66,paddingTop:8},tabBarIcon:({color,size})=><Ionicons name={icons[route.name]||'ellipse-outline'} size={size} color={color}/>})}><Tabs.Screen name="index" options={{title:'Home'}}/><Tabs.Screen name="transactions" options={{title:'Activity'}}/><Tabs.Screen name="budget" options={{title:'Budget'}}/><Tabs.Screen name="savings" options={{title:'Savings'}}/><Tabs.Screen name="settings" options={{title:'Settings'}}/></Tabs>}
+import { Tabs } from 'expo-router';
+import {
+  ArrowLeftRight,
+  ChartPie,
+  House,
+  Settings,
+  Wallet,
+} from 'lucide-react-native';
+import type { ComponentProps } from 'react';
+import { colors } from '@/theme';
+
+type IconProps = ComponentProps<typeof House>;
+
+const tabIcons = {
+  index: House,
+  transactions: ArrowLeftRight,
+  budget: ChartPie,
+  savings: Wallet,
+  settings: Settings,
+} satisfies Record<string, React.ComponentType<IconProps>>;
+
+export default function TabLayout() {
+  return (
+    <Tabs
+      screenOptions={({ route }) => {
+        const Icon = tabIcons[route.name as keyof typeof tabIcons] ?? House;
+        return {
+          headerShown: false,
+          tabBarActiveTintColor: colors.accent,
+          tabBarInactiveTintColor: colors.muted,
+          tabBarStyle: {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+            height: 66,
+            paddingTop: 8,
+          },
+          tabBarIcon: ({ color, size }) => (
+            <Icon color={color} size={size} />
+          ),
+        };
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="transactions" options={{ title: 'Activity' }} />
+      <Tabs.Screen name="budget" options={{ title: 'Budget' }} />
+      <Tabs.Screen name="savings" options={{ title: 'Savings' }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
+    </Tabs>
+  );
+}
