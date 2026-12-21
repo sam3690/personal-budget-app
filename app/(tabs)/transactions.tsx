@@ -15,7 +15,7 @@ export default function TransactionsScreen(){
  const visible=transactions.filter(t=>filter==='all'||t.kind===filter).slice().sort((a,b)=>b.date.localeCompare(a.date));
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,1),thisMonth=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
  const spent=thisMonth.filter(t=>t.kind==='expense').reduce((a,t)=>a+t.amount,0),income=thisMonth.filter(t=>t.kind==='income').reduce((a,t)=>a+t.amount,0);
- return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+ return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
   <PageTitle eyebrow="MONEY IN MOTION" title="Activity" subtitle="Every expense and income, in one place."/>
   <WaveCard color={colors.purple} style={s.metrics} padding={16}><View style={s.metric}><Text style={s.metricLabel}>MONEY OUT</Text><Text style={s.metricValue}>{money(spent)}</Text></View><View style={s.metricLine}/><View style={s.metric}><Text style={s.metricLabel}>MONEY IN</Text><Text style={[s.metricValue,{color:colors.white}]}>{money(income)}</Text></View></WaveCard>
   <Text style={s.heading}>{editing?'Edit entry':'Add a transaction'}</Text><Card>
