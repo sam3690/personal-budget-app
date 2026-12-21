@@ -6,7 +6,7 @@ import { colors, mascots, fontBold, fontLight } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function Home() {
- const {monthlyIncome,salaryOverrides,transactions,categories,savingsEntries,mascot,setMascot}=useBudget();
+ const {monthlyIncome,salaryOverrides,payrollByMonth,transactions,categories,savingsEntries,mascot,setMascot}=useBudget();
  if(mascot===null) return <Screen><View style={s.onboard}>
   <Text style={s.onboardEyebrow}>A FRESH START</Text>
   <Text style={s.onboardTitle}>Choose your <Text style={s.onboardBold}>money buddy.</Text></Text>
@@ -19,11 +19,11 @@ export default function Home() {
  const monthTx=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
  const expenses=monthTx.filter(t=>t.kind==='expense'),income=monthTx.filter(t=>t.kind==='income');
  const spent=expenses.reduce((a,t)=>a+t.amount,0),extra=income.reduce((a,t)=>a+t.amount,0);
- const salary=salaryOverrides[month]??monthlyIncome;
+ const salary=salaryOverrides[month]??monthlyIncome;\n const payroll=payrollByMonth[month]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};\n const reimbursement=payroll.reimbursementReceived?payroll.reimbursementExpected:0;
  const entries=savingsEntries.filter(e=>new Date(e.date)>=start&&new Date(e.date)<end);
  const saved=entries.filter(e=>e.kind==='contribution').reduce((a,e)=>a+e.amount,0)-entries.filter(e=>e.kind==='withdrawal').reduce((a,e)=>a+e.amount,0);
  const budget=categories.filter(c=>c.kind==='expense').reduce((a,c)=>a+c.monthlyBudget,0);
- const left=salary+extra-spent-saved, safeToday=Math.max(0,left/(new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1));
+ const left=salary-payroll.groceryDeduction+reimbursement+extra-spent-saved, safeToday=Math.max(0,left/(new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1));
  const used=budget?Math.min(100,spent/budget*100):0;
  const top=categories.filter(c=>c.kind==='expense').map(c=>({...c,actual:expenses.filter(t=>t.categoryId===c.id).reduce((a,t)=>a+t.amount,0)})).filter(c=>c.actual>0).sort((a,b)=>b.actual-a.actual).slice(0,3);
  const recent=monthTx.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
@@ -56,7 +56,7 @@ export default function Home() {
   {recent.length===0?<View style={s.empty}><Text style={s.emptyTitle}>Your story starts here.</Text><Text style={s.emptySub}>Add your first expense and watch your money find its rhythm.</Text></View>:recent.map(t=><View key={t.id} style={s.recent}><View style={s.recentIcon}><Ionicons name={t.kind==='income'?'arrow-down':'arrow-up'} size={17} color={t.kind==='income'?colors.sage:colors.accent}/></View><View style={{flex:1}}><Text style={s.recentTitle}>{t.title}</Text><Text style={s.recentMeta}>{categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized'}</Text></View><Text style={s.recentAmount}>{t.kind==='income'?'+':'−'}{money(t.amount)}</Text></View>)}
   <SectionTitle>Where it goes</SectionTitle>
   {top.length===0?<Text style={s.emptySub}>Your category insights will appear here.</Text>:top.map((c,i)=><View key={c.id} style={s.category}><View style={s.catDotWrap}><View style={[s.catDot,{backgroundColor:[colors.purple,colors.sage,colors.amber][i]}]}/></View><View style={{flex:1}}><Text style={s.catName}>{c.name}</Text><View style={s.catTrack}><View style={[s.catFill,{width:(c.monthlyBudget?Math.min(100,c.actual/c.monthlyBudget*100):0)+'%',backgroundColor:[colors.purple,colors.sage,colors.amber][i]}]}/></View></View><Text style={s.catAmount}>{money(c.actual)}</Text></View>)}
-  <View style={s.balance}><Text style={s.balanceLabel}>AVAILABLE THIS MONTH</Text><Text style={s.balanceAmount}>{money(left)}</Text><Text style={s.balanceSub}>Salary + income − expenses − net savings.</Text></View>
+  <View style={s.balance}><Text style={s.balanceLabel}>AVAILABLE THIS MONTH</Text><Text style={s.balanceAmount}>{money(left)}</Text><Text style={s.balanceSub}>Salary − grocery deduction + received reimbursement + income − expenses − net savings.</Text></View>
  </ScrollView></Screen>;
 }
 const s=StyleSheet.create({
