@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Field, PageTitle, Progress, Screen, WaveCard, money } from '@/components/ui';
@@ -8,13 +8,12 @@ import { useBudget } from '@/store/budget-context';
 const swatches=[...new Set([colors.accent,colors.blue,colors.purple,colors.pink,colors.orange,colors.teal,colors.warning])];
 export default function BudgetScreen(){
  const {categories,transactions,warningPercent,addCategory,updateCategory,deleteCategory}=useBudget();
- const [name,setName]=useState('');const [amount,setAmount]=useState('');const [editing,setEditing]=useState<string|null>(null);const [categoryColor,setCategoryColor]=useState(swatches[0]);const scrollRef=useRef<ScrollView>(null);
- useEffect(()=>{if(editing)requestAnimationFrame(()=>scrollRef.current?.scrollToEnd({animated:true}));},[editing]);
+ const [name,setName]=useState('');const [amount,setAmount]=useState('');const [editing,setEditing]=useState<string|null>(null);const [categoryColor,setCategoryColor]=useState(swatches[0]);
  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,1);
  const items=categories.filter(c=>c.kind==='expense').map((c,i)=>({...c,color:c.color||swatches[i%swatches.length],spent:transactions.filter(t=>t.kind==='expense'&&t.categoryId===c.id&&new Date(t.date)>=start&&new Date(t.date)<end).reduce((a,t)=>a+t.amount,0)}));
  const planned=items.reduce((a,c)=>a+c.monthlyBudget,0),spent=items.reduce((a,c)=>a+c.spent,0),remaining=planned-spent;
  const save=()=>{const n=Number(amount);if(!name.trim()||!Number.isFinite(n)||n<0){Alert.alert('Check category','Enter a name and valid monthly amount.');return;}if(editing){const old=categories.find(c=>c.id===editing);if(old)updateCategory(editing,{...old,name:name.trim(),monthlyBudget:n,color:categoryColor});}else addCategory({name:name.trim(),monthlyBudget:n,color:categoryColor,kind:'expense'});setName('');setAmount('');setEditing(null);setCategoryColor(swatches[0]);};
- return <Screen><ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+ return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
   <PageTitle eyebrow="YOUR PLAN" title="Budget" subtitle={now.toLocaleDateString('en-PK',{month:'long',year:'numeric'})}/>
   <WaveCard color={colors.purple} style={s.summary}><Text style={s.eyebrow}>MONTHLY SPENDING PLAN</Text><Text style={s.total}>{money(planned)}</Text><View style={s.summaryRow}><View><Text style={s.muted}>Spent so far</Text><Text style={s.value}>{money(spent)}</Text></View><View style={{alignItems:'flex-end'}}><Text style={s.muted}>Left to spend</Text><Text style={[s.value,{color:remaining<0?colors.danger:colors.accent}]}>{money(remaining)}</Text></View></View><Progress value={planned?spent/planned*100:0}/><Text style={s.caption}>{planned?Math.round(spent/planned*100):0}% of your planned budget used</Text></WaveCard>
   <View style={s.section}><Text style={s.heading}>Your categories</Text><Text style={s.count}>{items.length} LIMITS</Text></View>
