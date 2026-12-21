@@ -71,6 +71,7 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
             ]}
           >
             <Animated.View style={[styles.notchHalo, { transform: [{ scale: pop }, { scaleX: stretchX }] }]}>
+              <View style={styles.notchInnerShade} pointerEvents="none"/>
               <View style={styles.activeBubble}>
                 <Ionicons
                   name={tabIcons[visibleRoutes[activeVisibleIndex]?.name] ?? 'ellipse-outline'}
@@ -171,9 +172,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#35292F',
-    shadowOpacity: 0.10,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.19,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  notchInnerShade: {
+    position: 'absolute',
+    bottom: 1,
+    width: 47,
+    height: 9,
+    borderRadius: 10,
+    backgroundColor: 'rgba(53,41,47,0.10)',
+    transform: [{ translateY: 5 }],
   },
   activeBubble: {
     width: 50,
