@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Path } from 'react-native-svg';
 import { Tabs, useRouter, type BottomTabBarProps, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fontBold, fontLight } from '@/theme';
@@ -72,7 +71,6 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
             ]}
           >
             <Animated.View style={[styles.notchHalo, { transform: [{ scale: pop }, { scaleX: stretchX }] }]}>
-              <View style={styles.notchInnerShade} pointerEvents="none"/>
               <View style={styles.activeBubble}>
                 <Ionicons
                   name={tabIcons[visibleRoutes[activeVisibleIndex]?.name] ?? 'ellipse-outline'}
@@ -165,31 +163,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     zIndex: 2,
   },
-  notchCutout: {
-    position: 'absolute',
-    top: 30,
-    left: 0,
-  },
   notchHalo: {
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#35292F',
-    shadowOpacity: 0.19,
-    shadowRadius: 9,
-    shadowOffset: { width: 0, height: 4 },
-  },
-  notchInnerShade: {
-    position: 'absolute',
-    bottom: 1,
-    width: 47,
-    height: 9,
-    borderRadius: 10,
-    backgroundColor: 'rgba(53,41,47,0.10)',
-    transform: [{ translateY: 5 }],
   },
   activeBubble: {
     width: 50,
