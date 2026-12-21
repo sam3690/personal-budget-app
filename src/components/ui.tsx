@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fontBold, fontLight } from '@/theme';
@@ -13,7 +13,7 @@ export function Screen({ children }: React.PropsWithChildren) {
       Animated.spring(lift, { toValue: 0, damping: 17, stiffness: 105, useNativeDriver: true }),
     ]).start();
   }, [opacity, lift]);
-  return <SafeAreaView style={s.screen} edges={['top']}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }] }}>{children}</Animated.View></SafeAreaView>;
+  return <SafeAreaView style={s.screen} edges={['top']}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={0}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }] }}>{children}</Animated.View></KeyboardAvoidingView></SafeAreaView>;
 }
 
 export function PageTitle({ title, subtitle, eyebrow }: { title: string; subtitle?: string; eyebrow?: string }) {
