@@ -11,13 +11,14 @@ const tabIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
   calendar: 'calendar-outline',
 };
 
-function FloatingNotchBar({ state, descriptors, navigation }: BottomTabBarProps) {
+function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
   const slide = useRef(new Animated.Value(state.index)).current;
   const pop = useRef(new Animated.Value(1)).current;
   const stretchX = useRef(new Animated.Value(1)).current;
-  const visibleRoutes = state.routes.filter(route => descriptors[route.key]?.options.href !== null);
+  const primaryTabs = ['index', 'transactions', 'calendar'];
+  const visibleRoutes = state.routes.filter(route => primaryTabs.includes(route.name));
   const activeVisibleIndex = Math.max(0, visibleRoutes.findIndex(route => route.key === state.routes[state.index]?.key));
   const slotWidth = barWidth && visibleRoutes.length ? (barWidth - 10) / visibleRoutes.length : 0;
 
@@ -77,7 +78,7 @@ function FloatingNotchBar({ state, descriptors, navigation }: BottomTabBarProps)
 
         {visibleRoutes.map((route, index) => {
           const focused = route.key === state.routes[state.index]?.key;
-          const { options } = descriptors[route.key];
+          const { options, navigation: routeNavigation } = descriptors[route.key];
           const label = typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
             : options.title ?? route.name;
@@ -91,10 +92,10 @@ function FloatingNotchBar({ state, descriptors, navigation }: BottomTabBarProps)
               accessibilityLabel={options.tabBarAccessibilityLabel ?? String(label)}
               testID={options.tabBarButtonTestID}
               onPress={() => {
-                const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+                const event = routeNavigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (!focused && !event.defaultPrevented) routeNavigation.navigate(route.name, route.params);
               }}
-              onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+              onLongPress={() => routeNavigation.emit({ type: 'tabLongPress', target: route.key })}
               style={styles.tab}
             >
               <View style={styles.iconSlot}>
