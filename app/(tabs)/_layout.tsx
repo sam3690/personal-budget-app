@@ -6,7 +6,7 @@ import {
   Settings,
   Wallet,
 } from 'lucide-react-native';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 import { colors } from '@/theme';
 
 type IconProps = ComponentProps<typeof House>;
@@ -17,7 +17,7 @@ const tabIcons = {
   budget: ChartPie,
   savings: Wallet,
   settings: Settings,
-} satisfies Record<string, React.ComponentType<IconProps>>;
+} satisfies Record<string, ComponentType<IconProps>>;
 
 export default function TabLayout() {
   return (
