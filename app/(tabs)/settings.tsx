@@ -7,10 +7,10 @@ import { useBudget } from '@/store/budget-context';
 
 export default function SettingsScreen(){
  const {monthlyIncome,salaryOverrides,payrollByMonth,warningPercent,paymentMethods,updateIncome,setSalaryOverride,setPayrollMonth,setWarningPercent,setPaymentMethods}=useBudget();
+ const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
  const [income,setIncome]=useState(String(monthlyIncome)),[override,setOverride]=useState(''),[methods,setMethods]=useState(paymentMethods.join('\n')),[warning,setWarning]=useState(String(warningPercent));
  const payroll=payrollByMonth[month]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};
  const [deduction,setDeduction]=useState(String(payroll.groceryDeduction)),[reimbursement,setReimbursement]=useState(String(payroll.reimbursementExpected)),[received,setReceived]=useState(payroll.reimbursementReceived);
- const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
  useEffect(()=>setIncome(String(monthlyIncome)),[monthlyIncome]);useEffect(()=>setOverride(salaryOverrides[month]===undefined?'':String(salaryOverrides[month])),[salaryOverrides,month]);
  useEffect(()=>{const p=payrollByMonth[month]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};setDeduction(String(p.groceryDeduction));setReimbursement(String(p.reimbursementExpected));setReceived(p.reimbursementReceived);},[payrollByMonth,month]);
  const save=()=>{const n=Number(income),w=Number(warning);if(!Number.isSafeInteger(n)||n<=0||!Number.isFinite(w)||w<1||w>100){Alert.alert('Invalid settings','Income must be positive and warning threshold 1–100%.');return;}const list=methods.split('\n').map(x=>x.trim()).filter(Boolean);if(!list.length){Alert.alert('Payment methods','Keep at least one payment method.');return;}updateIncome(n);setWarningPercent(w);setPaymentMethods([...new Set(list)]);Alert.alert('Saved','Settings updated on this device.');};
