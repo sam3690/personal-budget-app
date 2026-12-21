@@ -26,7 +26,7 @@ export default function TabLayout() {
         tabBarIcon: ({ color, size }) => (
           <Ionicons
             name={tabIcons[route.name as keyof typeof tabIcons] ?? 'ellipse-outline'}
-            color={color}
+            color={String(color)}
             size={size}
           />
         ),
