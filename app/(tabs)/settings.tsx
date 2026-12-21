@@ -6,7 +6,6 @@ import { Button, Card, Field, PageTitle, Screen, WaveCard, money } from '@/compo
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 import { exportBudgetWorkbook } from '@/utils/export-budget';
-import { exportBudgetWorkbook } from '@/utils/export-budget';
 
 export default function SettingsScreen(){
  const budgetData=useBudget();
