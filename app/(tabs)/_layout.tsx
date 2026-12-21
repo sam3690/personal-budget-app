@@ -23,16 +23,21 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
     savings: '/(tabs)/savings',
     calendar: '/(tabs)/calendar',
   };
-  const [barWidth, setBarWidth] = useState(0);
-  const slide = useRef(new Animated.Value(state.index)).current;
-  const pop = useRef(new Animated.Value(1)).current;
-  const stretchX = useRef(new Animated.Value(1)).current;
   const primaryTabs = ['index', 'transactions', 'budget', 'savings', 'calendar'];
   const visibleRoutes = state.routes.filter(route => primaryTabs.includes(route.name));
-  const activeVisibleIndex = Math.max(0, visibleRoutes.findIndex(route => route.key === state.routes[state.index]?.key));
+  const activeVisibleIndex = visibleRoutes.findIndex(route => route.key === state.routes[state.index]?.key);
+  const hasActivePrimaryTab = activeVisibleIndex >= 0;
+  const [barWidth, setBarWidth] = useState(0);
+  const slide = useRef(new Animated.Value(Math.max(0, activeVisibleIndex))).current;
+  const pop = useRef(new Animated.Value(1)).current;
+  const stretchX = useRef(new Animated.Value(1)).current;
   const slotWidth = barWidth && visibleRoutes.length ? (barWidth - 10) / visibleRoutes.length : 0;
 
   useEffect(() => {
+    if (activeVisibleIndex < 0) {
+      slide.stopAnimation();
+      return;
+    }
     Animated.spring(slide, {
       toValue: activeVisibleIndex,
       damping: 21,
@@ -63,7 +68,7 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
       style={[styles.dockPosition, { bottom: Math.max(insets.bottom, 9) + 5 }]}
     >
       <View onLayout={event => setBarWidth(event.nativeEvent.layout.width)} style={styles.dock}>
-        {slotWidth > 0 && (
+        {slotWidth > 0 && hasActivePrimaryTab && (
           <Animated.View
             pointerEvents="none"
             style={[
@@ -107,7 +112,7 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
               style={styles.tab}
             >
               <View style={styles.iconSlot}>
-                {!focused && <Ionicons name={icon} size={22} color={colors.ink} />}
+                {(!focused || !hasActivePrimaryTab) && <Ionicons name={icon} size={22} color={colors.ink} />}
               </View>
               <Text numberOfLines={1} style={[styles.label, focused && styles.activeLabel]}>{label}</Text>
             </Pressable>
