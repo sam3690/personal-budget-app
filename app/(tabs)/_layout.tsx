@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Svg, { Path } from 'react-native-svg';
 import { Tabs, useRouter, type BottomTabBarProps, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fontBold, fontLight } from '@/theme';
@@ -163,6 +164,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
     zIndex: 2,
+  },
+  notchCutout: {
+    position: 'absolute',
+    top: 30,
+    left: 0,
   },
   notchHalo: {
     width: 68,
