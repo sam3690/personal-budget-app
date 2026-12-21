@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { colors, fontBold, fontLight } from '@/theme';
 
 export function Screen({ children }: React.PropsWithChildren) {
   const opacity = useRef(new Animated.Value(0)).current;
@@ -39,12 +39,12 @@ export function money(amount: number) {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 18 },
   eyebrow: { color: colors.accent, fontSize: 10, letterSpacing: 1.8, fontWeight: '900', marginBottom: 8 },
-  title: { color: colors.text, fontSize: 31, fontWeight: '800', letterSpacing: -1.1 },
+  title: { color: colors.text, fontFamily: fontLight, fontSize: 38 },
   sub: { color: colors.muted, fontSize: 13, marginTop: 7, lineHeight: 19 },
   card: { backgroundColor: colors.surface, borderColor: '#EEE8DA', borderWidth: 1, borderRadius: 25, padding: 17, shadowColor: '#65513B', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.075, shadowRadius: 18, elevation: 3 },
   field: { backgroundColor: '#F7F2E8', borderColor: '#EAE3D5', borderWidth: 1, borderRadius: 15, color: colors.text, padding: 15, marginVertical: 5, fontSize: 15 },
   button: { backgroundColor: colors.accent, borderRadius: 18, minHeight: 54, alignItems: 'center', justifyContent: 'center', marginTop: 16, shadowColor: '#6D429B', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.22, shadowRadius: 9, elevation: 4 },
-  buttonText: { color: '#FFFCF5', fontWeight: '800', fontSize: 15 },
+  buttonText: { color: colors.white, fontFamily: fontBold, fontSize: 16 },
   track: { height: 9, backgroundColor: '#EDE7D9', borderRadius: 20, overflow: 'hidden', marginTop: 10 },
   fill: { height: '100%', borderRadius: 20 },
 });

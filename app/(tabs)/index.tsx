@@ -2,14 +2,14 @@ import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { Screen, money } from '@/components/ui';
-import { colors } from '@/theme';
+import { colors, mascots } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 function RoundAction({ icon, label, href }: { icon: keyof typeof Ionicons.glyphMap; label: string; href: '/(tabs)/index' | '/(tabs)/transactions' | '/(tabs)/budget' | '/(tabs)/savings' }) {
   return <Link href={href} asChild><Pressable style={({pressed})=>[s.roundAction,pressed&&{transform:[{scale:.96}]}]}><View style={s.roundIcon}><Ionicons name={icon} size={18} color={colors.ink}/></View><Text style={s.roundLabel}>{label}</Text></Pressable></Link>;
 }
 export default function Home() {
-  const { monthlyIncome, salaryOverrides, transactions, categories, savingsEntries } = useBudget();
+  const { monthlyIncome, salaryOverrides, transactions, categories, savingsEntries, mascot, setMascot } = useBudget();
   const now=new Date(), monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const salary=salaryOverrides[monthKey]??monthlyIncome;
   const start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,1);
@@ -24,7 +24,7 @@ export default function Home() {
   const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {day:d.toLocaleDateString('en',{weekday:'short'}).slice(0,1),amount:expenses.filter(t=>new Date(t.date).toDateString()===d.toDateString()).reduce((a,t)=>a+t.amount,0),today:d.toDateString()===now.toDateString()};});
   const maxDay=Math.max(1,...days.map(d=>d.amount));
   return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
-    <View style={s.topline}><View><Text style={s.hello}>HELLO THERE,</Text><Text style={s.name}>Usama<Text style={s.period}>.</Text></Text></View><Pressable style={s.avatar}><Ionicons name="person" size={20} color={colors.accentDeep}/><View style={s.online}/></Pressable></View>
+    <View style={s.topline}><View><Text style={s.hello}>HELLO THERE,</Text><Text style={s.name}>Usama<Text style={s.period}>.</Text></Text></View><Pressable accessibilityRole="button" accessibilityLabel="Change money buddy" onPress={()=>setMascot(((mascot??0)+1)%mascots.length)} style={s.avatar}><Text style={s.avatarFace}>{mascots[mascot??0].face}</Text><View style={s.online}/></Pressable></View>
     <Text style={s.headline}>Make today <Text style={s.headlineBold}>yours.</Text></Text>
     <View style={s.ruleCard}><View style={s.ruleBadge}><Text style={s.ruleNumber}>01</Text></View><View style={s.ruleCopy}><Text style={s.ruleTitle}>SET YOUR RULES</Text><Text style={s.ruleSub}>A little plan makes room for the good stuff.</Text></View><Link href="/(tabs)/budget" asChild><Pressable style={s.ruleButton}><Ionicons name="arrow-forward" size={17} color={colors.ink}/></Pressable></Link></View>
     <View style={s.joyCard}>
@@ -53,7 +53,8 @@ const s=StyleSheet.create({
  hello:{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:'#82798B'},
  name:{fontSize:23,fontWeight:'800',letterSpacing:-.6,color:colors.ink,marginTop:3},
  period:{color:colors.accent},
- avatar:{width:43,height:43,borderRadius:22,backgroundColor:'#E9DDF4',alignItems:'center',justifyContent:'center',borderWidth:3,borderColor:'#FFFCF4'},
+avatar:{width:43,height:43,borderRadius:22,backgroundColor:'#E9DDF4',alignItems:'center',justifyContent:'center',borderWidth:3,borderColor:'#FFFCF4'},
+avatarFace:{fontSize:24},
  online:{position:'absolute',width:9,height:9,borderRadius:5,backgroundColor:'#7DA477',right:0,bottom:0,borderWidth:1.5,borderColor:colors.background},
  headline:{fontSize:25,color:'#716978',fontWeight:'400',letterSpacing:-.8,marginTop:21,marginBottom:17},
  headlineBold:{fontWeight:'900',color:colors.ink},
