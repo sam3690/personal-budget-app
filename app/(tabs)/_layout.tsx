@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs, type BottomTabBarProps } from 'expo-router';
+import { Tabs, useRouter, type BottomTabBarProps, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fontBold, fontLight } from '@/theme';
 
@@ -13,6 +13,12 @@ const tabIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
 
 function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const tabPaths: Record<string, Href> = {
+    index: '/(tabs)',
+    transactions: '/(tabs)/transactions',
+    calendar: '/(tabs)/calendar',
+  };
   const [barWidth, setBarWidth] = useState(0);
   const slide = useRef(new Animated.Value(state.index)).current;
   const pop = useRef(new Animated.Value(1)).current;
@@ -78,7 +84,7 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
 
         {visibleRoutes.map((route, index) => {
           const focused = route.key === state.routes[state.index]?.key;
-          const { options, navigation: routeNavigation } = descriptors[route.key];
+          const { options } = descriptors[route.key];
           const label = typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
             : options.title ?? route.name;
@@ -92,10 +98,8 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
               accessibilityLabel={options.tabBarAccessibilityLabel ?? String(label)}
               testID={options.tabBarButtonTestID}
               onPress={() => {
-                const event = routeNavigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!focused && !event.defaultPrevented) routeNavigation.navigate(route.name, route.params);
+                if (!focused && tabPaths[route.name]) router.navigate(tabPaths[route.name]);
               }}
-              onLongPress={() => routeNavigation.emit({ type: 'tabLongPress', target: route.key })}
               style={styles.tab}
             >
               <View style={styles.iconSlot}>
