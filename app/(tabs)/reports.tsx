@@ -13,7 +13,9 @@ export default function ReportsScreen(){
  const monthTransactions=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
  const expenses=monthTransactions.filter(t=>t.kind==='expense');const income=monthTransactions.filter(t=>t.kind==='income');
  const spent=expenses.reduce((a,t)=>a+t.amount,0);const extraIncome=income.reduce((a,t)=>a+t.amount,0);
- const salary=salaryOverrides[key(selected)]??monthlyIncome;\n const payroll=payrollByMonth[key(selected)]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};\n const cashAfterPayroll=salary-payroll.groceryDeduction+(payroll.reimbursementReceived?payroll.reimbursementExpected:0);
+ const salary=salaryOverrides[key(selected)]??monthlyIncome;
+ const payroll=payrollByMonth[key(selected)]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};
+ const cashAfterPayroll=salary-payroll.groceryDeduction+(payroll.reimbursementReceived?payroll.reimbursementExpected:0);
  const expenseCategories=categories.filter(c=>c.kind==='expense');
  const rows=expenseCategories.map(c=>({...c,actual:expenses.filter(t=>t.categoryId===c.id).reduce((a,t)=>a+t.amount,0)})).sort((a,b)=>b.actual-a.actual);
  const planned=expenseCategories.reduce((a,c)=>a+c.monthlyBudget,0);
