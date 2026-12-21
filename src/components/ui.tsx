@@ -8,8 +8,8 @@ export function Screen({ children }: React.PropsWithChildren) {
   const lift = useRef(new Animated.Value(12)).current;
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 420, useNativeDriver: true }),
-      Animated.spring(lift, { toValue: 0, damping: 18, stiffness: 105, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 520, useNativeDriver: true }),
+      Animated.spring(lift, { toValue: 0, damping: 16, stiffness: 95, useNativeDriver: true }),
     ]).start();
   }, [opacity, lift]);
   return <SafeAreaView style={s.screen} edges={['top']}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }] }}>{children}</Animated.View></SafeAreaView>;
@@ -41,9 +41,9 @@ const s = StyleSheet.create({
   eyebrow: { color: colors.accent, fontSize: 10, letterSpacing: 1.8, fontWeight: '900', marginBottom: 8 },
   title: { color: colors.text, fontSize: 31, fontWeight: '800', letterSpacing: -1.1 },
   sub: { color: colors.muted, fontSize: 13, marginTop: 7, lineHeight: 19 },
-  card: { backgroundColor: colors.surface, borderColor: '#EEE8DA', borderWidth: 1, borderRadius: 25, padding: 17, shadowColor: '#55452D', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.055, shadowRadius: 14, elevation: 2 },
-  field: { backgroundColor: '#F5F1E7', borderColor: '#EAE3D5', borderWidth: 1, borderRadius: 15, color: colors.text, padding: 15, marginVertical: 5, fontSize: 15 },
-  button: { backgroundColor: colors.accent, borderRadius: 17, minHeight: 54, alignItems: 'center', justifyContent: 'center', marginTop: 16, shadowColor: '#6D429B', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.22, shadowRadius: 9, elevation: 4 },
+  card: { backgroundColor: colors.surface, borderColor: '#EEE8DA', borderWidth: 1, borderRadius: 25, padding: 17, shadowColor: '#65513B', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.075, shadowRadius: 18, elevation: 3 },
+  field: { backgroundColor: '#F7F2E8', borderColor: '#EAE3D5', borderWidth: 1, borderRadius: 15, color: colors.text, padding: 15, marginVertical: 5, fontSize: 15 },
+  button: { backgroundColor: colors.accent, borderRadius: 18, minHeight: 54, alignItems: 'center', justifyContent: 'center', marginTop: 16, shadowColor: '#6D429B', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.22, shadowRadius: 9, elevation: 4 },
   buttonText: { color: '#FFFCF5', fontWeight: '800', fontSize: 15 },
   track: { height: 9, backgroundColor: '#EDE7D9', borderRadius: 20, overflow: 'hidden', marginTop: 10 },
   fill: { height: '100%', borderRadius: 20 },
