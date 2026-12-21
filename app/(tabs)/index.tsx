@@ -7,6 +7,13 @@ import { useBudget } from '@/store/budget-context';
 
 export default function Home() {
  const {monthlyIncome,salaryOverrides,transactions,categories,savingsEntries,mascot,setMascot}=useBudget();
+ if(mascot===null) return <Screen><View style={s.onboard}>
+  <Text style={s.onboardEyebrow}>A FRESH START</Text>
+  <Text style={s.onboardTitle}>Choose your <Text style={s.onboardBold}>money buddy.</Text></Text>
+  <Text style={s.onboardSub}>A little companion to help you make room for what matters.</Text>
+  <View style={s.mascotChoices}>{mascots.map((m,i)=><Pressable key={m.name} onPress={()=>setMascot(i)} style={({pressed})=>[s.mascotChoice,pressed&&{transform:[{scale:.96}]}]}><View style={[s.mascotCircle,{backgroundColor:['#E9DDF4','#DDECF5','#F8E7B7'][i]}]}><Text style={s.mascotEmoji}>{m.face}</Text></View><Text style={s.mascotName}>{m.name}</Text><Text style={s.mascotHint}>Choose me</Text></Pressable>)}</View>
+  <Text style={s.onboardFoot}>YOUR MONEY, WITH A LITTLE MORE JOY.</Text>
+ </View></Screen>;
  const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
  const start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,1);
  const monthTx=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
@@ -47,6 +54,18 @@ export default function Home() {
  </ScrollView></Screen>;
 }
 const s=StyleSheet.create({
+ onboard:{flex:1,justifyContent:'center',paddingHorizontal:5},
+ onboardEyebrow:{fontSize:10,letterSpacing:2,color:colors.sage,fontWeight:'900',textAlign:'center'},
+ onboardTitle:{fontFamily:fontLight,fontSize:38,color:colors.ink,textAlign:'center',marginTop:12,lineHeight:43},
+ onboardBold:{fontFamily:fontBold},
+ onboardSub:{fontSize:12,color:colors.muted,textAlign:'center',lineHeight:19,marginTop:8,maxWidth:280,alignSelf:'center'},
+ mascotChoices:{flexDirection:'row',justifyContent:'space-between',gap:7,marginTop:38},
+ mascotChoice:{flex:1,alignItems:'center',backgroundColor:colors.surface,borderRadius:22,paddingVertical:15,paddingHorizontal:5,borderWidth:1,borderColor:'#EAE2D2'},
+ mascotCircle:{width:68,height:68,borderRadius:34,alignItems:'center',justifyContent:'center'},
+ mascotEmoji:{fontSize:39},
+ mascotName:{fontFamily:fontBold,fontSize:16,color:colors.ink,marginTop:10,textAlign:'center'},
+ mascotHint:{fontSize:9,color:colors.muted,marginTop:2},
+ onboardFoot:{fontSize:9,color:colors.muted,letterSpacing:1.4,fontWeight:'900',textAlign:'center',marginTop:40},
  content:{paddingTop:8,paddingBottom:112},
  top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  hello:{fontSize:10,letterSpacing:1.8,color:colors.muted,fontWeight:'800'},
