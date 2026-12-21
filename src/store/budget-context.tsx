@@ -29,6 +29,7 @@ const starterCategories: Category[] = [
   {id:'wife-misc',name:"Wife's Miscellaneous",monthlyBudget:4000,color:'#E7A5D8',kind:'expense'},
   {id:'home',name:'Spent on home',monthlyBudget:3000,color:'#A6C58B',kind:'expense'},
   {id:'medical',name:'Medical / Miscellaneous',monthlyBudget:3000,color:'#E58C83',kind:'expense'},
+  {id:'other-income',name:'Other Income',monthlyBudget:0,color:'#9BE7B2',kind:'income'},
 ];
 const initial: State = { monthlyIncome: 47000, salaryOverrides: {}, warningPercent: 85, categories: starterCategories, transactions: [], paymentMethods: ['Cash','Debit Card','Credit Card','Bank Transfer','Easypaisa / JazzCash','Other'], savingsGoals: [{id:'emergency',name:'Emergency Savings',target:141000,startingBalance:0},{id:'general',name:'General Savings',target:100000,startingBalance:0},{id:'other',name:'Other Savings Goal',target:0,startingBalance:0}], savingsEntries: [] };
 const C = createContext<Ctx | null>(null);
