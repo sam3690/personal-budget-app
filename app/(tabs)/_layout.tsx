@@ -1,35 +1,198 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, type BottomTabBarProps } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fontBold } from '@/theme';
+import { colors, fontBold, fontLight } from '@/theme';
 
-const icons = { index:'home', calendar:'calendar-outline', transactions:'wallet-outline' } as const;
-function TabIcon({name,color,focused}:{name:keyof typeof icons;color:string;focused:boolean}){
- const scale=useRef(new Animated.Value(focused?1:0.82)).current;
- const lift=useRef(new Animated.Value(focused?0:-2)).current;
- useEffect(()=>{Animated.parallel([Animated.spring(scale,{toValue:focused?1:0.82,damping:12,stiffness:190,useNativeDriver:true}),Animated.spring(lift,{toValue:focused?-3:0,damping:13,stiffness:170,useNativeDriver:true})]).start()},[focused,scale,lift]);
- return <Animated.View style={[styles.iconWrap,{transform:[{scale},{translateY:lift}],backgroundColor:focused?'#F6D879':'transparent'}]}><Ionicons name={icons[name]} color={focused?colors.ink:color} size={focused?21:22}/></Animated.View>;
+const tabIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
+  index: 'home-outline',
+  transactions: 'wallet-outline',
+  calendar: 'calendar-outline',
+};
+
+function FloatingNotchBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
+  const [barWidth, setBarWidth] = useState(0);
+  const slide = useRef(new Animated.Value(state.index)).current;
+  const pop = useRef(new Animated.Value(1)).current;
+  const visibleRoutes = state.routes.filter(route => descriptors[route.key]?.options.href !== null);
+  const activeVisibleIndex = Math.max(0, visibleRoutes.findIndex(route => route.key === state.routes[state.index]?.key));
+  const slotWidth = barWidth && visibleRoutes.length ? barWidth / visibleRoutes.length : 0;
+
+  useEffect(() => {
+    Animated.spring(slide, {
+      toValue: activeVisibleIndex,
+      damping: 17,
+      stiffness: 145,
+      mass: 0.8,
+      useNativeDriver: true,
+    }).start();
+    pop.setValue(0.82);
+    Animated.spring(pop, { toValue: 1, damping: 9, stiffness: 190, useNativeDriver: true }).start();
+  }, [activeVisibleIndex, slide, pop]);
+
+  const bubbleX = slide.interpolate({
+    inputRange: [0, Math.max(1, visibleRoutes.length - 1)],
+    outputRange: [0, Math.max(0, slotWidth * (visibleRoutes.length - 1))],
+    extrapolate: 'clamp',
+  });
+
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[styles.dockPosition, { bottom: Math.max(insets.bottom, 9) + 5 }]}
+    >
+      <View onLayout={event => setBarWidth(event.nativeEvent.layout.width)} style={styles.dock}>
+        {slotWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.movingNotch,
+              {
+                width: slotWidth,
+                transform: [{ translateX: bubbleX }],
+              },
+            ]}
+          >
+            <Animated.View style={[styles.notchHalo, { transform: [{ scale: pop }] }]}>
+              <View style={styles.activeBubble}>
+                <Ionicons
+                  name={tabIcons[visibleRoutes[activeVisibleIndex]?.name] ?? 'ellipse-outline'}
+                  size={23}
+                  color={colors.ink}
+                />
+              </View>
+            </Animated.View>
+          </Animated.View>
+        )}
+
+        {visibleRoutes.map((route, index) => {
+          const focused = route.key === state.routes[state.index]?.key;
+          const { options } = descriptors[route.key];
+          const label = typeof options.tabBarLabel === 'string'
+            ? options.tabBarLabel
+            : options.title ?? route.name;
+          const icon = tabIcons[route.name] ?? 'ellipse-outline';
+
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={focused ? { selected: true } : {}}
+              accessibilityLabel={options.tabBarAccessibilityLabel ?? String(label)}
+              testID={options.tabBarButtonTestID}
+              onPress={() => {
+                const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+              }}
+              onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+              style={styles.tab}
+            >
+              <View style={styles.iconSlot}>
+                {!focused && <Ionicons name={icon} size={22} color={colors.ink} />}
+              </View>
+              <Text numberOfLines={1} style={[styles.label, focused && styles.activeLabel]}>{label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
 }
-export default function TabLayout(){
- const insets=useSafeAreaInsets();
- return <Tabs screenOptions={({route})=>({
-  headerShown:false,
-  tabBarActiveTintColor:colors.yellow,
-  tabBarInactiveTintColor:'#D7C9DF',
-  tabBarLabelStyle:{fontFamily:fontBold,fontSize:12,marginTop:0,marginBottom:2},
-  tabBarItemStyle:{paddingTop:3},
-  tabBarStyle:{position:'absolute',left:18,right:18,bottom:Math.max(insets.bottom,10),height:72,paddingTop:7,paddingBottom:5,paddingHorizontal:8,borderRadius:27,backgroundColor:colors.ink,borderTopWidth:0,elevation:16,shadowColor:'#35292F',shadowOpacity:.24,shadowRadius:18,shadowOffset:{width:0,height:8},borderWidth:1,borderColor:'#51444A'},
-  tabBarIcon:({color,focused})=><TabIcon name={route.name as keyof typeof icons} color={String(color)} focused={focused}/>,
- })}>
-  <Tabs.Screen name="index" options={{title:'Home'}}/>
-  <Tabs.Screen name="transactions" options={{title:'Wallet'}}/>
-  <Tabs.Screen name="calendar" options={{title:'Plans'}}/>
-  <Tabs.Screen name="budget" options={{href:null}}/>
-  <Tabs.Screen name="savings" options={{href:null}}/>
-  <Tabs.Screen name="reports" options={{href:null}}/>
-  <Tabs.Screen name="settings" options={{href:null}}/>
- </Tabs>;
+
+export default function TabLayout() {
+  return (
+    <Tabs
+      tabBar={props => <FloatingNotchBar {...props} />}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarLabel: 'Home' }} />
+      <Tabs.Screen name="transactions" options={{ title: 'Wallet', tabBarLabel: 'Wallet' }} />
+      <Tabs.Screen name="calendar" options={{ title: 'Plans', tabBarLabel: 'Plans' }} />
+      <Tabs.Screen name="budget" options={{ href: null }} />
+      <Tabs.Screen name="savings" options={{ href: null }} />
+      <Tabs.Screen name="reports" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
+    </Tabs>
+  );
 }
-const styles=StyleSheet.create({iconWrap:{width:37,height:34,borderRadius:13,alignItems:'center',justifyContent:'center'}});
+
+const styles = StyleSheet.create({
+  dockPosition: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    zIndex: 20,
+  },
+  dock: {
+    height: 66,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: colors.surface,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 5,
+    shadowColor: '#35292F',
+    shadowOpacity: 0.15,
+    shadowRadius: 15,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 12,
+    overflow: 'visible',
+  },
+  movingNotch: {
+    position: 'absolute',
+    top: -29,
+    left: 0,
+    height: 65,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    zIndex: 2,
+  },
+  notchHalo: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#35292F',
+    shadowOpacity: 0.10,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  activeBubble: {
+    width: 49,
+    height: 49,
+    borderRadius: 25,
+    backgroundColor: colors.accent,
+    borderWidth: 3,
+    borderColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: 8,
+    zIndex: 3,
+  },
+  iconSlot: {
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 1,
+  },
+  label: {
+    color: colors.ink,
+    fontFamily: fontLight,
+    fontSize: 12,
+    lineHeight: 15,
+  },
+  activeLabel: {
+    fontFamily: fontBold,
+    color: colors.accentDeep,
+  },
+});
