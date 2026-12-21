@@ -1,0 +1,29 @@
+import { useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Card, PageTitle, Progress, Screen, money } from '@/components/ui';
+import { colors } from '@/theme';
+import { useBudget } from '@/store/budget-context';
+
+export default function ReportsScreen(){
+ const {transactions,categories,monthlyIncome,salaryOverrides}=useBudget();
+ const [monthOffset,setMonthOffset]=useState(0);
+ const selected=new Date(new Date().getFullYear(),new Date().getMonth()+monthOffset,1);
+ const key=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ const start=selected;const end=new Date(selected.getFullYear(),selected.getMonth()+1,1);
+ const monthTransactions=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
+ const expenses=monthTransactions.filter(t=>t.kind==='expense');const income=monthTransactions.filter(t=>t.kind==='income');
+ const spent=expenses.reduce((a,t)=>a+t.amount,0);const extraIncome=income.reduce((a,t)=>a+t.amount,0);
+ const salary=salaryOverrides[key(selected)]??monthlyIncome;
+ const expenseCategories=categories.filter(c=>c.kind==='expense');
+ const rows=expenseCategories.map(c=>({...c,actual:expenses.filter(t=>t.categoryId===c.id).reduce((a,t)=>a+t.amount,0)})).sort((a,b)=>b.actual-a.actual);
+ const planned=expenseCategories.reduce((a,c)=>a+c.monthlyBudget,0);
+ const months=useMemo(()=>Array.from({length:12},(_,i)=>{const d=new Date(selected.getFullYear(),selected.getMonth()-11+i,1);const next=new Date(d.getFullYear(),d.getMonth()+1,1);const total=transactions.filter(t=>t.kind==='expense'&&new Date(t.date)>=d&&new Date(t.date)<next).reduce((a,t)=>a+t.amount,0);return {label:d.toLocaleDateString('en-PK',{month:'short',year:'2-digit'}),total};}),[transactions,selected.getFullYear(),selected.getMonth()]);
+ const max=Math.max(planned,...months.map(m=>m.total),1);
+ return <Screen><ScrollView contentContainerStyle={s.content}><PageTitle eyebrow="Understand your patterns" title="Monthly reports" subtitle="Review category performance and compare your spending over time."/>
+ <Card style={s.hero}><View style={s.monthNav}><Text onPress={()=>setMonthOffset(x=>x-1)} style={s.nav}>‹</Text><Text style={s.month}>{selected.toLocaleDateString('en-PK',{month:'long',year:'numeric'})}</Text><Text onPress={()=>setMonthOffset(x=>Math.min(0,x+1))} style={[s.nav,monthOffset===0&&{opacity:.25}]}>›</Text></View><View style={s.stats}><View><Text style={s.label}>TAKE-HOME</Text><Text style={s.value}>{money(salary)}</Text></View><View><Text style={s.label}>SPENT</Text><Text style={s.value}>{money(spent)}</Text></View></View><View style={s.stats}><View><Text style={s.label}>ADDITIONAL INCOME</Text><Text style={s.value}>{money(extraIncome)}</Text></View><View><Text style={s.label}>BUDGET REMAINING</Text><Text style={s.value}>{money(planned-spent)}</Text></View></View><Text style={s.sub}>{monthTransactions.length} transactions recorded</Text></Card>
+ <Text style={s.heading}>Category breakdown</Text><Card>{rows.length===0?<Text style={s.sub}>No expense categories configured.</Text>:rows.map(c=><View key={c.id} style={s.category}><View style={s.row}><View style={{flex:1}}><Text style={s.name}>{c.name}</Text><Text style={s.sub}>Planned {money(c.monthlyBudget)}</Text></View><View style={{alignItems:'flex-end'}}><Text style={s.value}>{money(c.actual)}</Text><Text style={[s.sub,c.actual>c.monthlyBudget?{color:colors.danger}:null]}>{c.monthlyBudget>0?Math.round(c.actual/c.monthlyBudget*100)+'% used':'No budget'}</Text></View></View><Progress value={c.monthlyBudget>0?c.actual/c.monthlyBudget*100:0}/></View>)}</Card>
+ <Text style={s.heading}>12-month spending trend</Text><Card><Text style={s.sub}>Actual expenses by month</Text>{months.map(m=><View key={m.label} style={s.trend}><Text style={s.monthLabel}>{m.label}</Text><View style={s.track}><View style={[s.fill,{width:(m.total/max*100)+'%'}]}/></View><Text style={s.trendValue}>{money(m.total)}</Text></View>)}</Card>
+ <Text style={s.foot}>Planned category amounts are the current monthly budgets. Historical actuals are calculated from transaction dates; changing a category budget does not rewrite past transactions.</Text>
+ </ScrollView></Screen>;
+}
+const s=StyleSheet.create({content:{paddingBottom:36},hero:{backgroundColor:'#17271F',borderColor:'#355443'},monthNav:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},nav:{color:colors.accent,fontSize:30,paddingHorizontal:8},month:{color:colors.text,fontSize:16,fontWeight:'800'},stats:{flexDirection:'row',justifyContent:'space-between',marginTop:20,gap:10},label:{color:'#A8C6B2',fontSize:9,fontWeight:'800'},value:{color:colors.text,fontSize:12,fontWeight:'800',marginTop:5},sub:{color:colors.muted,fontSize:10,marginTop:5},heading:{color:colors.text,fontSize:17,fontWeight:'800',marginTop:22,marginBottom:10},category:{marginBottom:14},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},name:{color:colors.text,fontSize:11,fontWeight:'700'},trend:{flexDirection:'row',alignItems:'center',gap:8,marginTop:13},monthLabel:{color:colors.muted,fontSize:9,width:43},track:{height:7,backgroundColor:colors.border,borderRadius:9,overflow:'hidden',flex:1},fill:{height:7,backgroundColor:colors.accent,borderRadius:9},trendValue:{color:colors.text,fontSize:9,width:76,textAlign:'right'},foot:{color:colors.muted,fontSize:10,lineHeight:16,marginTop:18}});
