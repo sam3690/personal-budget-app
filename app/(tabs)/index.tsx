@@ -1,125 +1,30 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Card, PageTitle, Progress, Screen, money } from '@/components/ui';
 import { colors } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
-export default function Home() {
-  const { monthlyIncome, transactions } = useBudget();
-  const now = new Date();
-  const monthTransactions = transactions.filter((transaction) => {
-    const date = new Date(transaction.date);
-    return (
-      date.getFullYear() === now.getFullYear() &&
-      date.getMonth() === now.getMonth()
-    );
-  });
-  const spent = monthTransactions
-    .filter((transaction) => transaction.kind === 'expense')
-    .reduce((total, transaction) => total + transaction.amount, 0);
-  const extraIncome = monthTransactions
-    .filter((transaction) => transaction.kind === 'income')
-    .reduce((total, transaction) => total + transaction.amount, 0);
-  const available = monthlyIncome + extraIncome - spent;
-  const usage = monthlyIncome > 0 ? (spent / monthlyIncome) * 100 : 0;
-
-  return (
-    <Screen>
-      <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-        <View style={s.top}>
-          <View>
-            <Text style={s.kicker}>YOUR MONEY, IN FOCUS</Text>
-            <Text style={s.month}>
-              {now.toLocaleDateString('en-PK', { month: 'long', year: 'numeric' })} overview
-            </Text>
-          </View>
-          <Text style={s.avatar}>PB</Text>
-        </View>
-
-        <Card style={s.hero}>
-          <Text style={s.label}>AVAILABLE THIS MONTH</Text>
-          <Text style={s.balance}>{money(available)}</Text>
-          <Text style={s.hint}>Monthly income + extra income - expenses</Text>
-          <View style={s.divider} />
-          <View style={s.row}>
-            <View>
-              <Text style={s.label}>MONTHLY INCOME</Text>
-              <Text style={s.stat}>{money(monthlyIncome)}</Text>
-            </View>
-            <View>
-              <Text style={s.label}>SPENT SO FAR</Text>
-              <Text style={s.stat}>{money(spent)}</Text>
-            </View>
-          </View>
-          {extraIncome > 0 ? (
-            <Text style={s.hint}>Additional income: {money(extraIncome)}</Text>
-          ) : null}
-        </Card>
-
-        <Text style={s.heading}>Spending snapshot</Text>
-        <Card>
-          <View style={s.row}>
-            <Text style={s.hint}>Monthly income used by expenses</Text>
-            <Text style={s.stat}>{Math.round(usage)}%</Text>
-          </View>
-          <Progress value={usage} />
-          <Text style={s.hint}>Recorded expenses: {money(spent)}</Text>
-        </Card>
-
-        <Text style={s.heading}>Recent activity</Text>
-        <Card>
-          {monthTransactions.length === 0 ? (
-            <Text style={s.hint}>No activity recorded this month yet.</Text>
-          ) : (
-            monthTransactions.slice(0, 5).map((transaction) => (
-              <View key={transaction.id} style={s.tx}>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.stat}>{transaction.title}</Text>
-                  <Text style={s.hint}>{transaction.category}</Text>
-                </View>
-                <Text style={s.stat}>
-                  {transaction.kind === 'income' ? '+' : '-'}
-                  {money(transaction.amount)}
-                </Text>
-              </View>
-            ))
-          )}
-        </Card>
-        <Text style={s.foot}>Prototype · Stored locally on this device.</Text>
-      </ScrollView>
-    </Screen>
-  );
+export default function Home(){
+ const {monthlyIncome,salaryOverrides,transactions,categories,savingsGoals,savingsEntries}=useBudget();
+ const now=new Date();const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');const salary=salaryOverrides[monthKey]??monthlyIncome;
+ const start=new Date(now.getFullYear(),now.getMonth(),1);const end=new Date(now.getFullYear(),now.getMonth()+1,1);
+ const monthTx=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
+ const expenses=monthTx.filter(t=>t.kind==='expense');const incomes=monthTx.filter(t=>t.kind==='income');
+ const spent=expenses.reduce((a,t)=>a+t.amount,0);const extraIncome=incomes.reduce((a,t)=>a+t.amount,0);
+ const monthSavings=savingsEntries.filter(e=>new Date(e.date)>=start&&new Date(e.date)<end);
+ const contributions=monthSavings.filter(e=>e.kind==='contribution').reduce((a,e)=>a+e.amount,0);const withdrawals=monthSavings.filter(e=>e.kind==='withdrawal').reduce((a,e)=>a+e.amount,0);
+ const planned=categories.filter(c=>c.kind==='expense').reduce((a,c)=>a+c.monthlyBudget,0);
+ const available=salary+extraIncome-spent-contributions+withdrawals;
+ const breakdown=categories.filter(c=>c.kind==='expense').map(c=>({...c,spent:expenses.filter(t=>t.categoryId===c.id).reduce((a,t)=>a+t.amount,0)})).filter(c=>c.spent>0).sort((a,b)=>b.spent-a.spent).slice(0,5);
+ const monthName=now.toLocaleDateString('en-PK',{month:'long',year:'numeric'});
+ return <Screen><ScrollView contentContainerStyle={s.content}>
+ <View style={s.top}><View><Text style={s.kicker}>POCKETBUDGET / PERSONAL FINANCE</Text><Text style={s.month}>{monthName}</Text></View><View style={s.mark}><Ionicons name="wallet-outline" size={22} color={colors.accent}/></View></View>
+ <Card style={s.hero}><Text style={s.label}>AVAILABLE CASH THIS MONTH</Text><Text style={s.balance}>{money(available)}</Text><Text style={s.hint}>Income + additional income − expenses − savings contributions + withdrawals</Text><View style={s.divider}/><View style={s.row}><View><Text style={s.label}>TAKE-HOME SALARY</Text><Text style={s.stat}>{money(salary)}</Text></View><View><Text style={s.label}>ACTUAL EXPENSES</Text><Text style={s.stat}>{money(spent)}</Text></View></View></Card>
+ <View style={s.grid}><Card style={s.metric}><View style={s.metricIcon}><Ionicons name="trending-down-outline" size={17} color={colors.warning}/></View><Text style={s.metricLabel}>Spent this month</Text><Text style={s.metricValue}>{money(spent)}</Text></Card><Card style={s.metric}><View style={s.metricIcon}><Ionicons name="leaf-outline" size={17} color={colors.accent}/></View><Text style={s.metricLabel}>Saved this month</Text><Text style={s.metricValue}>{money(contributions-withdrawals)}</Text></Card></View>
+ <Text style={s.heading}>Budget health</Text><Card><View style={s.row}><Text style={s.body}>Spending budget used</Text><Text style={s.stat}>{planned>0?Math.round(spent/planned*100):0}%</Text></View><Progress value={planned>0?spent/planned*100:0}/><View style={s.row}><Text style={s.hint}>Planned {money(planned)}</Text><Text style={s.hint}>{money(planned-spent)} remaining</Text></View></Card>
+ <Text style={s.heading}>Where your money goes</Text>{breakdown.length===0?<Card><Text style={s.hint}>Your category breakdown will appear after you record expenses.</Text></Card>:<Card>{breakdown.map(c=><View key={c.id} style={s.breakdown}><View style={s.row}><Text style={s.body}>{c.name}</Text><Text style={s.stat}>{money(c.spent)}</Text></View><Progress value={spent>0?c.spent/spent*100:0}/></View>)}</Card>}
+ <Text style={s.heading}>Recent activity</Text>{monthTx.length===0?<Card><Text style={s.hint}>No transactions recorded this month. Add your first expense or income from Activity.</Text></Card>:<Card>{monthTx.slice(0,6).map(t=><View key={t.id} style={s.tx}><View style={{flex:1}}><Text style={s.body}>{t.title}</Text><Text style={s.hint}>{categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized'} · {new Date(t.date).toLocaleDateString()}</Text></View><Text style={[s.stat,t.kind==='income'?{color:colors.accent}:null]}>{t.kind==='income'?'+':'−'}{money(t.amount)}</Text></View>)}</Card>}
+ <Text style={s.foot}>Savings are tracked separately from spending. Excluded from this budget: grocery payroll deductions, rent, electricity and fuel.</Text>
+ </ScrollView></Screen>;
 }
-
-const s = StyleSheet.create({
-  top: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  kicker: { color: colors.accent, fontSize: 9, fontWeight: '800', letterSpacing: 2 },
-  month: { color: colors.text, fontSize: 21, fontWeight: '800', marginTop: 5 },
-  avatar: {
-    color: colors.accent,
-    backgroundColor: colors.surfaceRaised,
-    padding: 12,
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
-  hero: { backgroundColor: '#17271F', borderColor: '#355443', padding: 21 },
-  label: { color: '#A8C6B2', fontSize: 9, letterSpacing: 1, fontWeight: '800' },
-  balance: { color: colors.text, fontSize: 34, fontWeight: '800', marginTop: 10 },
-  hint: { color: colors.muted, fontSize: 10, marginTop: 7 },
-  divider: { height: 1, backgroundColor: '#355443', marginVertical: 18 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  stat: { color: colors.text, fontSize: 13, fontWeight: '700', marginTop: 5 },
-  heading: { color: colors.text, fontSize: 16, fontWeight: '800', marginTop: 22, marginBottom: 12 },
-  tx: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  foot: { color: colors.muted, fontSize: 10, textAlign: 'center', marginTop: 20 },
-});
+const s=StyleSheet.create({content:{paddingBottom:35},top:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:19},kicker:{color:colors.accent,fontSize:9,fontWeight:'800',letterSpacing:1.5},month:{color:colors.text,fontSize:22,fontWeight:'800',marginTop:6},mark:{backgroundColor:colors.surfaceRaised,padding:12,borderRadius:14},hero:{backgroundColor:'#17271F',borderColor:'#355443',padding:20},label:{color:'#A8C6B2',fontSize:9,fontWeight:'800',letterSpacing:1},balance:{color:colors.text,fontSize:32,fontWeight:'800',marginTop:9},hint:{color:colors.muted,fontSize:10,marginTop:6,lineHeight:15},divider:{height:1,backgroundColor:'#355443',marginVertical:17},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},stat:{color:colors.text,fontSize:12,fontWeight:'800'},grid:{flexDirection:'row',gap:9,marginTop:10},metric:{flex:1,padding:13},metricIcon:{width:30,height:30,borderRadius:9,backgroundColor:colors.surfaceRaised,alignItems:'center',justifyContent:'center'},metricLabel:{color:colors.muted,fontSize:10,marginTop:10},metricValue:{color:colors.text,fontSize:14,fontWeight:'800',marginTop:5},heading:{color:colors.text,fontSize:16,fontWeight:'800',marginTop:22,marginBottom:10},body:{color:colors.text,fontSize:11},breakdown:{marginBottom:13},tx:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:10,borderBottomWidth:1,borderBottomColor:colors.border},foot:{color:colors.muted,fontSize:10,lineHeight:16,textAlign:'center',marginTop:20}});
