@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +22,6 @@ export default function TabLayout(){
   tabBarItemStyle:{paddingTop:3},
   tabBarStyle:{position:'absolute',left:18,right:18,bottom:Math.max(insets.bottom,10),height:72,paddingTop:7,paddingBottom:5,paddingHorizontal:8,borderRadius:27,backgroundColor:colors.ink,borderTopWidth:0,elevation:16,shadowColor:'#35292F',shadowOpacity:.24,shadowRadius:18,shadowOffset:{width:0,height:8},borderWidth:1,borderColor:'#51444A'},
   tabBarIcon:({color,focused})=><TabIcon name={route.name as keyof typeof icons} color={String(color)} focused={focused}/>,
-  tabBarButton:(props)=><Pressable {...props} android_ripple={{color:'#FFFFFF18',borderless:false}}/>
  })}>
   <Tabs.Screen name="index" options={{title:'Home'}}/>
   <Tabs.Screen name="transactions" options={{title:'Wallet'}}/>
