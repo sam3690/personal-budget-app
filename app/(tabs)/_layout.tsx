@@ -6,10 +6,10 @@ const tabIcons = { index: 'home', transactions: 'receipt-outline', budget: 'pie-
 export default function TabLayout() {
   return <Tabs screenOptions={({ route }) => ({
     headerShown: false,
-    tabBarActiveTintColor: '#FFFFFF',
-    tabBarInactiveTintColor: '#B8B0BC',
-    tabBarLabelStyle: { fontSize: 9, fontWeight: '700', marginTop: 1 },
-    tabBarStyle: { position: 'absolute', left: 22, right: 22, bottom: 12, height: 66, paddingTop: 8, paddingBottom: 7, borderRadius: 24, backgroundColor: '#302A35', borderTopWidth: 0, elevation: 9, shadowColor: '#302A35', shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 7 } },
+    tabBarActiveTintColor: colors.accent,
+    tabBarInactiveTintColor: '#A39AA5',
+    tabBarLabelStyle: { fontSize: 9, fontWeight: '800', marginTop: 1 },
+    tabBarStyle: { position: 'absolute', left: 22, right: 22, bottom: 12, height: 66, paddingTop: 8, paddingBottom: 7, borderRadius: 24, backgroundColor: '#302A35', borderTopWidth: 0, elevation: 10, shadowColor: '#4D3B55', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
     tabBarIcon: ({ color, size, focused }) => <Ionicons name={tabIcons[route.name as keyof typeof tabIcons] as any ?? 'ellipse-outline'} color={String(color)} size={focused ? size + 2 : size} />,
   })}>
     <Tabs.Screen name="index" options={{ title: 'Home' }} />
