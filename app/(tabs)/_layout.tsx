@@ -8,6 +8,8 @@ import { colors, fontBold, fontLight } from '@/theme';
 const tabIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
   index: 'home-outline',
   transactions: 'wallet-outline',
+  budget: 'pie-chart-outline',
+  savings: 'leaf-outline',
   calendar: 'calendar-outline',
 };
 
@@ -17,13 +19,15 @@ function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
   const tabPaths: Record<string, Href> = {
     index: '/(tabs)',
     transactions: '/(tabs)/transactions',
+    budget: '/(tabs)/budget',
+    savings: '/(tabs)/savings',
     calendar: '/(tabs)/calendar',
   };
   const [barWidth, setBarWidth] = useState(0);
   const slide = useRef(new Animated.Value(state.index)).current;
   const pop = useRef(new Animated.Value(1)).current;
   const stretchX = useRef(new Animated.Value(1)).current;
-  const primaryTabs = ['index', 'transactions', 'calendar'];
+  const primaryTabs = ['index', 'transactions', 'budget', 'savings', 'calendar'];
   const visibleRoutes = state.routes.filter(route => primaryTabs.includes(route.name));
   const activeVisibleIndex = Math.max(0, visibleRoutes.findIndex(route => route.key === state.routes[state.index]?.key));
   const slotWidth = barWidth && visibleRoutes.length ? (barWidth - 10) / visibleRoutes.length : 0;
@@ -122,9 +126,9 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarLabel: 'Home' }} />
       <Tabs.Screen name="transactions" options={{ title: 'Wallet', tabBarLabel: 'Wallet' }} />
+      <Tabs.Screen name="budget" options={{ title: 'Budget', tabBarLabel: 'Budget' }} />
+      <Tabs.Screen name="savings" options={{ title: 'Savings', tabBarLabel: 'Savings' }} />
       <Tabs.Screen name="calendar" options={{ title: 'Plans', tabBarLabel: 'Plans' }} />
-      <Tabs.Screen name="budget" options={{ href: null }} />
-      <Tabs.Screen name="savings" options={{ href: null }} />
       <Tabs.Screen name="reports" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
