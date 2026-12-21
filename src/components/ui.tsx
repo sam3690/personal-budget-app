@@ -1,19 +1,24 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import { colors, fontBold, fontLight } from '@/theme';
 
 export function Screen({ children }: React.PropsWithChildren) {
   const opacity = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(14)).current;
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 420, useNativeDriver: true }),
-      Animated.spring(lift, { toValue: 0, damping: 17, stiffness: 105, useNativeDriver: true }),
-    ]).start();
-  }, [opacity, lift]);
-  return <SafeAreaView style={s.screen} edges={['top']}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={0}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }] }}>{children}</Animated.View></KeyboardAvoidingView></SafeAreaView>;
+  const lift = useRef(new Animated.Value(18)).current;
+  const scale = useRef(new Animated.Value(0.985)).current;
+  useFocusEffect(useCallback(() => {
+    opacity.setValue(0); lift.setValue(18); scale.setValue(0.985);
+    const animation = Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 280, useNativeDriver: true }),
+      Animated.spring(lift, { toValue: 0, damping: 19, stiffness: 135, mass: 0.8, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, damping: 18, stiffness: 130, useNativeDriver: true }),
+    ]);
+    animation.start(); return () => animation.stop();
+  }, [opacity, lift, scale]));
+  return <SafeAreaView style={s.screen} edges={['top']}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={0}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }, { scale }] }}>{children}</Animated.View></KeyboardAvoidingView></SafeAreaView>;
 }
 
 export function PageTitle({ title, subtitle, eyebrow }: { title: string; subtitle?: string; eyebrow?: string }) {
@@ -28,10 +33,20 @@ export function Card({ children, style }: React.PropsWithChildren<{ style?: Styl
 }
 
 export function WaveCard({ color = colors.accent, children, style, padding = 20 }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number }>) {
-  return <View style={[{ marginTop: 10 }, style]}>
+  const opacity = useRef(new Animated.Value(0)).current;
+  const lift = useRef(new Animated.Value(12)).current;
+  useFocusEffect(useCallback(() => {
+    opacity.setValue(0); lift.setValue(12);
+    const animation = Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 360, useNativeDriver: true }),
+      Animated.spring(lift, { toValue: 0, damping: 18, stiffness: 125, useNativeDriver: true }),
+    ]);
+    animation.start(); return () => animation.stop();
+  }, [opacity, lift]));
+  return <Animated.View style={[{ marginTop: 10, opacity, transform: [{ translateY: lift }] }, style]}>
     <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
     <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>{children}</View>
-  </View>;
+  </Animated.View>;
 }
 
 export function Field(props: TextInputProps) {
