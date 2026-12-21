@@ -1,63 +1,25 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Card, PageTitle, Progress, Screen, money } from '@/components/ui';
+import { useMemo, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, Card, Field, PageTitle, Progress, Screen, money } from '@/components/ui';
 import { colors } from '@/theme';
+import { useBudget } from '@/store/budget-context';
 
-const rows = [
-  ['Wife pocket money', 2500],
-  ['Wife snacks', 1500],
-  ['Clothes', 2500],
-  ['Outings & dates', 4000],
-  ['Food & cravings', 2500],
-  ['Personal spending', 2500],
-  ['Mobile & internet', 1500],
-  ['Subscriptions & software', 6000],
-  ['Medical & misc', 1500],
-  ['Emergency savings', 5000],
-  ['General savings', 5000],
-  ['Flexible buffer', 12000],
-] as const;
-
-export default function Budget() {
-  const total = rows.reduce((sum, row) => sum + row[1], 0);
-
-  return (
-    <Screen>
-      <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-        <PageTitle
-          eyebrow="Plan ahead"
-          title="Monthly budget"
-          subtitle="Starter allocations. Editing and live tracking are not implemented yet."
-        />
-        <Card>
-          <Text style={s.note}>ALLOCATED ACROSS CATEGORIES</Text>
-          <Text style={s.total}>{money(total)}</Text>
-          <Text style={s.note}>Starter template · PKR 47,000 income baseline</Text>
-          <Text style={s.note}>Remaining unallocated: {money(47000 - total)}</Text>
-        </Card>
-        {rows.map(([name, amount]) => (
-          <Card key={name} style={{ marginTop: 9, padding: 14 }}>
-            <View style={s.row}>
-              <Text style={s.name}>{name}</Text>
-              <Text style={s.amount}>{money(amount)}</Text>
-            </View>
-            <Progress value={0} />
-            <Text style={s.note}>
-              Category spending is not linked yet · {money(amount)} planned
-            </Text>
-          </Card>
-        ))}
-        <Text style={s.note}>
-          Excludes grocery payroll deductions, rent and utilities.
-        </Text>
-      </ScrollView>
-    </Screen>
-  );
+export default function BudgetScreen() {
+  const { categories, transactions, warningPercent, addCategory, updateCategory, deleteCategory } = useBudget();
+  const [name,setName] = useState(''); const [amount,setAmount] = useState(''); const [editing,setEditing] = useState<string|null>(null);
+  const now = new Date(); const monthStart = new Date(now.getFullYear(),now.getMonth(),1); const nextMonth = new Date(now.getFullYear(),now.getMonth()+1,1);
+  const expenseCategories = categories.filter(c=>c.kind==='expense');
+  const spentFor = (categoryId:string) => transactions.filter(t=>t.kind==='expense'&&t.categoryId===categoryId&&new Date(t.date)>=monthStart&&new Date(t.date)<nextMonth).reduce((sum,t)=>sum+t.amount,0);
+  const totalBudget = expenseCategories.reduce((sum,c)=>sum+c.monthlyBudget,0); const totalSpent = expenseCategories.reduce((sum,c)=>sum+spentFor(c.id),0);
+  const save = () => { const n=Number(amount); if(!name.trim()||!Number.isFinite(n)||n<0){Alert.alert('Check category','Enter a name and a valid monthly amount.');return;} if(editing){const old=categories.find(c=>c.id===editing);if(old)updateCategory(editing,{...old,name:name.trim(),monthlyBudget:n});}else addCategory({name:name.trim(),monthlyBudget:n,color:'#9BE7B2',kind:'expense'});setName('');setAmount('');setEditing(null); };
+  const edit = (id:string) => {const c=categories.find(x=>x.id===id);if(c){setEditing(id);setName(c.name);setAmount(String(c.monthlyBudget));}};
+  return <Screen><ScrollView contentContainerStyle={s.content}>
+    <PageTitle eyebrow="Plan with intention" title="Monthly budget" subtitle="Set category limits and follow actual spending as it happens."/>
+    <Card style={s.hero}><Text style={s.label}>TOTAL PLANNED SPENDING</Text><Text style={s.total}>{money(totalBudget)}</Text><View style={s.row}><Text style={s.sub}>Spent {money(totalSpent)}</Text><Text style={s.sub}>{money(totalBudget-totalSpent)} remaining</Text></View><Progress value={totalBudget>0?totalSpent/totalBudget*100:0}/></Card>
+    <View style={s.sectionRow}><Text style={s.heading}>Spending categories</Text><Text style={s.count}>{expenseCategories.length} categories</Text></View>
+    {expenseCategories.map(c=>{const spent=spentFor(c.id);const pct=c.monthlyBudget>0?spent/c.monthlyBudget*100:0;const status=spent>c.monthlyBudget?'Over budget':pct>=warningPercent?'Near limit':'On track';return <Card key={c.id} style={s.category}><View style={s.row}><View style={{flex:1}}><Text style={s.name}>{c.name}</Text><Text style={s.sub}>{money(spent)} spent of {money(c.monthlyBudget)}</Text></View><View style={{alignItems:'flex-end'}}><Text style={s.amount}>{money(Math.max(0,c.monthlyBudget-spent))}</Text><Text style={[s.status,spent>c.monthlyBudget?{color:colors.danger}:pct>=warningPercent?{color:colors.warning}:{color:colors.accent}]}>{status}</Text></View></View><Progress value={pct}/><View style={s.actions}><Text onPress={()=>edit(c.id)} style={s.action}>Edit</Text><Text onPress={()=>Alert.alert('Delete category?', 'Transactions using this category will remain in your history but become uncategorized.',[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>deleteCategory(c.id)}])} style={[s.action,{color:colors.danger}]}>Delete</Text></View></Card>})}
+    <Text style={s.heading}>{editing?'Edit category':'Add a category'}</Text><Card><Text style={s.label}>CATEGORY NAME</Text><Field value={name} onChangeText={setName} placeholder="e.g. Transport"/><Text style={s.label}>MONTHLY BUDGET (PKR)</Text><Field value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0"/><Button title={editing?'Save changes':'Add category'} onPress={save}/>{editing?<Text onPress={()=>{setEditing(null);setName('');setAmount('')}} style={s.cancel}>Cancel editing</Text>:null}</Card>
+    <Text style={s.foot}>Savings are tracked separately and are not included in expense category totals.</Text>
+  </ScrollView></Screen>;
 }
-
-const s = StyleSheet.create({
-  note: { color: colors.muted, fontSize: 10, marginTop: 8 },
-  total: { color: colors.text, fontSize: 29, fontWeight: '800', marginTop: 9 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  name: { color: colors.text, fontSize: 12 },
-  amount: { color: colors.accent, fontWeight: '800' },
-});
+const s=StyleSheet.create({content:{paddingBottom:36},hero:{backgroundColor:'#17271F',borderColor:'#355443'},label:{color:'#A8C6B2',fontSize:10,fontWeight:'800',letterSpacing:1},total:{color:colors.text,fontSize:31,fontWeight:'800',marginVertical:8},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8},sub:{color:colors.muted,fontSize:11,marginTop:5},sectionRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:22,marginBottom:10},heading:{color:colors.text,fontSize:17,fontWeight:'800',marginTop:22,marginBottom:10},count:{color:colors.muted,fontSize:10},category:{marginBottom:9,padding:14},name:{color:colors.text,fontSize:13,fontWeight:'700'},amount:{color:colors.text,fontSize:13,fontWeight:'800'},status:{fontSize:10,marginTop:4},actions:{flexDirection:'row',justifyContent:'flex-end',gap:18,marginTop:10},action:{color:colors.accent,fontSize:11,fontWeight:'700'},cancel:{color:colors.muted,textAlign:'center',marginTop:14,fontSize:12},foot:{color:colors.muted,fontSize:10,lineHeight:16,marginTop:18}});
