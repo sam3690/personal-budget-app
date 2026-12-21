@@ -68,8 +68,7 @@ export function Progress({ value }: { value: number }) {
   const percentage = Math.max(0, Math.min(100, value));
   return (
     <View
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: percentage }}
+      accessibilityLabel={`Progress: ${Math.round(percentage)} percent`}
       style={s.track}
     >
       <View style={[s.fill, { width: `${percentage}%` }]} />
