@@ -1,5 +1,6 @@
+import React, { useRef } from 'react';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useRef } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, PageTitle, Progress, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
