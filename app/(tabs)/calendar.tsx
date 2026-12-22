@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View, useRef } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, Field, PageTitle, Screen, WaveCard, money } from '@/components/ui';
+import { Button, Card, Field, PageTitle, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 const keyOf=(date:Date)=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 const fromKey=(key:string)=>{const [year,month,day]=key.split('-').map(Number);return new Date(year,month-1,day,12);};
 export default function CalendarScreen(){
+ const scrollRef = useRef<ScrollView>(null);
+ useResetScrollOnFocus(scrollRef);
  const {plannedExpenses,categories,addPlannedExpense,deletePlannedExpense,payPlannedExpense}=useBudget();
  const today=new Date();
  const [selected,setSelected]=useState(keyOf(today));
@@ -36,7 +38,7 @@ export default function CalendarScreen(){
   setTitle('');setAmount('');
  };
  const selectedDate=fromKey(selected);
- return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+ return <Screen><ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
   <PageTitle eyebrow="MAKE ROOM FOR GOOD THINGS" title="Your calendar" subtitle="Plan little moments before they happen."/>
   <View style={s.monthHead}>
    <Pressable accessibilityRole="button" accessibilityLabel="Previous month" onPress={()=>moveMonth(-1)} style={s.monthArrow}><Ionicons name="chevron-back" size={19} color={colors.ink}/></Pressable>
