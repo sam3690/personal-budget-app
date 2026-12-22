@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs, useRouter, type BottomTabBarProps, type Href } from 'expo-router';
+import { Tabs, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fontBold, fontLight } from '@/theme';
 
@@ -13,7 +13,7 @@ const tabIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
   calendar: 'calendar-outline',
 };
 
-function FloatingNotchBar({ state, descriptors }: BottomTabBarProps) {
+type FloatingBarProps = {\n  state: { routes: Array<{ key: string; name: string }>; index: number };\n  descriptors: Record<string, { options: { tabBarLabel?: string | ((args: any) => React.ReactNode); title?: string; tabBarAccessibilityLabel?: string; tabBarButtonTestID?: string } }>;\n};\n\nfunction FloatingNotchBar({ state, descriptors }: FloatingBarProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const tabPaths: Record<string, Href> = {
