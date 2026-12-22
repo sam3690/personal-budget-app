@@ -41,57 +41,114 @@ export function Card({ children, style }: React.PropsWithChildren<{ style?: Styl
 export function WaveCard({ color = colors.accent, children, style, padding = 20, fill, fillColor = 'rgba(255,255,255,0.19)' }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number; fill?: number; fillColor?: string }>) {
   const opacity = useRef(new Animated.Value(0)).current;
   const lift = useRef(new Animated.Value(12)).current;
-  const liquid = useRef(new Animated.Value(0)).current;
+  const liquidHeight = useRef(new Animated.Value(0)).current;
   const waveMotion = useRef(new Animated.Value(0)).current;
-  const [waveWidth, setWaveWidth] = useState(0);
+  const [cardSize, setCardSize] = useState({ width: 0, height: 0 });
   const percentage = Math.max(0, Math.min(100, Number.isFinite(fill ?? 0) ? fill ?? 0 : 0));
 
   useFocusEffect(useCallback(() => {
-    opacity.setValue(0); lift.setValue(12);
+    opacity.setValue(0);
+    lift.setValue(12);
     const animation = Animated.parallel([
       Animated.timing(opacity, { toValue: 1, duration: 360, useNativeDriver: true }),
       Animated.spring(lift, { toValue: 0, damping: 18, stiffness: 125, useNativeDriver: true }),
     ]);
-    animation.start(); return () => animation.stop();
+    animation.start();
+    return () => animation.stop();
   }, [opacity, lift]));
 
+  // Use a measured pixel height instead of percentage height. Android can fail
+  // to resolve animated percentage heights inside absolutely-positioned views.
   useEffect(() => {
-    Animated.timing(liquid, { toValue: percentage, duration: 1100, useNativeDriver: false }).start();
-  }, [liquid, percentage]);
+    if (fill === undefined || cardSize.height <= 0) {
+      liquidHeight.setValue(0);
+      return;
+    }
+    const animation = Animated.timing(liquidHeight, {
+      toValue: cardSize.height * percentage / 100,
+      duration: 1100,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [fill, percentage, cardSize.height, liquidHeight]);
 
+  // Move exactly one seamless tile per loop. Both layers share the same
+  // repeat distance, so neither visibly jumps when the animation restarts.
   useEffect(() => {
-    if (fill === undefined || percentage <= 0 || waveWidth <= 0) return;
+    if (fill === undefined || percentage <= 0 || cardSize.width <= 0 || cardSize.height <= 0) {
+      waveMotion.setValue(0);
+      return;
+    }
     waveMotion.setValue(0);
     const animation = Animated.loop(Animated.timing(waveMotion, {
-      toValue: 1, duration: 7200, easing: Easing.linear, useNativeDriver: true,
+      toValue: 1,
+      duration: 10000,
+      easing: Easing.linear,
+      useNativeDriver: true,
     }));
     animation.start();
     return () => animation.stop();
-  }, [fill, percentage, waveMotion, waveWidth]);
+  }, [fill, percentage, cardSize.width, cardSize.height, waveMotion]);
 
-  const waveTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth] });
-  const secondaryTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth * 0.72] });
+  const waveTranslate = waveMotion.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -cardSize.width],
+  });
 
   return <Animated.View style={[{ marginTop: 10, opacity, transform: [{ translateY: lift }] }, style]}>
-    <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
-    <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
-      {fill !== undefined && <Animated.View
+    <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none">
+      <Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" />
+    </Svg>
+    <View
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setCardSize(previous => previous.width === width && previous.height === height ? previous : { width, height });
+      }}
+      style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}
+    >
+      {fill !== undefined && cardSize.width > 0 && cardSize.height > 0 && <Animated.View
         pointerEvents="none"
-        onLayout={(event) => setWaveWidth(event.nativeEvent.layout.width)}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: liquid.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), overflow: 'hidden' }}
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: 0,
+          width: cardSize.width,
+          height: liquidHeight,
+          overflow: 'hidden',
+        }}
       >
-        {waveWidth > 0 && <>
-          <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: waveTranslate }] }}>
-            <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
-              <Path d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 T125 12 T150 12 T175 12 T200 12 V100 H0Z" fill={fillColor}/>
-            </Svg>
-          </Animated.View>
-          <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: secondaryTranslate }] }}>
-            <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
-              <Path d="M0 18 Q12.5 13 25 18 T50 18 T75 18 T100 18 T125 18 T150 18 T175 18 T200 18 Q187.5 23 175 21 T150 21 T125 21 T100 21 T75 21 T50 21 T25 21 T0 21Z" fill="rgba(255,255,255,0.10)"/>
-            </Svg>
-          </Animated.View>
-        </>}
+        <Animated.View style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: cardSize.width * 2,
+          height: '100%',
+          transform: [{ translateX: waveTranslate }],
+        }}>
+          <Svg width={cardSize.width * 2} height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+            <Path
+              d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 T125 12 T150 12 T175 12 T200 12 V100 H0Z"
+              fill={fillColor}
+            />
+          </Svg>
+        </Animated.View>
+        <Animated.View style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: cardSize.width * 2,
+          height: '100%',
+          transform: [{ translateX: waveTranslate }],
+        }}>
+          <Svg width={cardSize.width * 2} height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+            <Path
+              d="M0 20 Q12.5 17 25 20 T50 20 T75 20 T100 20 T125 20 T150 20 T175 20 T200 20 V100 H0Z"
+              fill="rgba(255,255,255,0.10)"
+            />
+          </Svg>
+        </Animated.View>
       </Animated.View>}
       <View style={{ position: 'relative', zIndex: 1 }}>{children}</View>
     </View>
