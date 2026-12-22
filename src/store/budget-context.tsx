@@ -43,7 +43,7 @@ export function BudgetProvider({children}: React.PropsWithChildren) {
   useEffect(()=>{if(loaded){const snapshot=JSON.stringify(state);writeQueue.current=writeQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem(KEY,snapshot)).catch(()=>{});}},[state,loaded]);
   const value = useMemo<Ctx>(()=>({...state,loaded,
     setHasSeenTour:seen=>setState(s=>({...s,hasSeenTour:seen})),
-    resetAppData:async()=>{setState(initial);await writeQueue.current.catch(()=>{});await AsyncStorage.removeItem(KEY).catch(()=>{});},
+    resetAppData:async()=>{await writeQueue.current.catch(()=>{});await AsyncStorage.removeItem(KEY);setState(initial);},
     addTransaction:t=>setState(s=>({...s,transactions:[{...t,id:id(),date:t.date??new Date().toISOString()},...s.transactions]})),
     updateTransaction:(transactionId,t)=>setState(s=>({...s,transactions:s.transactions.map(x=>x.id===transactionId?{...t,id:x.id,date:t.date??x.date}:x)})),
     deleteTransaction:transactionId=>setState(s=>({...s,transactions:s.transactions.filter(x=>x.id!==transactionId)})),
