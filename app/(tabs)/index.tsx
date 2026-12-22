@@ -7,7 +7,7 @@ import { colors, mascots, fontBold, fontLight } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function Home() {
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const {monthlyIncome,salaryOverrides,payrollByMonth,transactions,categories,savingsEntries,mascot,setMascot}=useBudget();
  if(mascot===null) return <Screen><View style={s.onboard}>
