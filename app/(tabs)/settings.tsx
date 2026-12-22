@@ -38,7 +38,7 @@ export default function SettingsScreen(){
   <Card style={s.card}>
    <View style={s.dataRow}><Ionicons name="refresh-circle-outline" size={19} color={colors.accent}/><Text style={s.dataTitle}>Reset app data</Text></View>
    <Text style={s.help}>Clears transactions, income settings, savings, planned expenses and customizations on this device. Generic categories and payment methods will be restored. The app will restart from the welcome flow.</Text>
-   <Button title="Reset all app data" variant="secondary" onPress={()=>Alert.alert('Reset all app data?','This permanently clears all PocketBudget data stored on this device. This cannot be undone.',[{text:'Cancel',style:'cancel'},{text:'Reset data',style:'destructive',onPress:async()=>{await resetAppData();router.replace('/');}}])}/>
+   <Button title="Reset all app data" color={colors.danger} onPress={()=>Alert.alert('Reset all app data?','This permanently clears all PocketBudget data stored on this device. This cannot be undone.',[{text:'Cancel',style:'cancel'},{text:'Reset data',style:'destructive',onPress:async()=>{await resetAppData();router.replace('/');}}])}/>
   </Card>
   <Text style={s.heading}>Your data</Text><Card><View style={s.dataRow}><Ionicons name="phone-portrait-outline" size={19} color={colors.accent}/><Text style={s.dataTitle}>Stored on this device</Text></View><Text style={s.help}>Your budget data is stored locally on this device. Transaction exports are available directly from Wallet. Full app backup and restore is not implemented yet.</Text></Card>
   <Text style={s.footer}>PocketBudget · Built to make every rupee count.</Text>
