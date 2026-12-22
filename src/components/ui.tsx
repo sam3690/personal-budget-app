@@ -83,12 +83,12 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
         {waveWidth > 0 && <>
           <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: waveTranslate }] }}>
             <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
-              <Path d="M0 15 Q12.5 2 25 15 T50 15 T75 15 T100 15 T125 15 T150 15 T175 15 T200 15 V100 H0Z" fill={fillColor}/>
+              <Path d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 T125 12 T150 12 T175 12 T200 12 V100 H0Z" fill={fillColor}/>
             </Svg>
           </Animated.View>
           <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: secondaryTranslate }] }}>
             <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
-              <Path d="M0 21 Q12.5 10 25 21 T50 21 T75 21 T100 21 T125 21 T150 21 T175 21 T200 21 Q187.5 34 175 28 T150 28 T125 28 T100 28 T75 28 T50 28 T25 28 T0 28Z" fill="rgba(255,255,255,0.10)"/>
+              <Path d="M0 18 Q12.5 13 25 18 T50 18 T75 18 T100 18 T125 18 T150 18 T175 18 T200 18 Q187.5 23 175 21 T150 21 T125 21 T100 21 T75 21 T50 21 T25 21 T0 21Z" fill="rgba(255,255,255,0.10)"/>
             </Svg>
           </Animated.View>
         </>}
