@@ -1,50 +1,100 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { useFocusEffect } from 'expo-router';
+import { colors, fontBold, fontLight } from '@/theme';
+
+export function useResetScrollOnFocus(ref: React.RefObject<React.ComponentRef<typeof ScrollView> | null>) {
+  useFocusEffect(useCallback(() => {
+    ref.current?.scrollTo({ y: 0, animated: false });
+  }, [ref]));
+}
 
 export function Screen({ children }: React.PropsWithChildren) {
   const opacity = useRef(new Animated.Value(0)).current;
-  const lift = useRef(new Animated.Value(12)).current;
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 520, useNativeDriver: true }),
-      Animated.spring(lift, { toValue: 0, damping: 16, stiffness: 95, useNativeDriver: true }),
-    ]).start();
-  }, [opacity, lift]);
-  return <SafeAreaView style={s.screen} edges={['top']}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }] }}>{children}</Animated.View></SafeAreaView>;
+  const lift = useRef(new Animated.Value(18)).current;
+  const scale = useRef(new Animated.Value(0.985)).current;
+  useFocusEffect(useCallback(() => {
+    opacity.setValue(0); lift.setValue(18); scale.setValue(0.985);
+    const animation = Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 280, useNativeDriver: true }),
+      Animated.spring(lift, { toValue: 0, damping: 19, stiffness: 135, mass: 0.8, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, damping: 18, stiffness: 130, useNativeDriver: true }),
+    ]);
+    animation.start(); return () => animation.stop();
+  }, [opacity, lift, scale]));
+  return <SafeAreaView style={s.screen} edges={['top']}><KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={0}><Animated.View style={{ flex: 1, opacity, transform: [{ translateY: lift }, { scale }] }}>{children}</Animated.View></KeyboardAvoidingView></SafeAreaView>;
 }
+
 export function PageTitle({ title, subtitle, eyebrow }: { title: string; subtitle?: string; eyebrow?: string }) {
-  return <View style={{ marginBottom: 22 }}>{eyebrow ? <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text> : null}<Text style={s.title}>{title}</Text>{subtitle ? <Text style={s.sub}>{subtitle}</Text> : null}</View>;
+  const words = title.trim().split(' ');
+  const last = words.pop() ?? title;
+  const first = words.join(' ');
+  return <View style={s.pageTitle}>{eyebrow ? <Text style={s.eyebrow}>{eyebrow.toUpperCase()}</Text> : null}<Text style={s.title}>{first ? first + ' ' : ''}<Text style={s.titleBold}>{last}</Text></Text>{subtitle ? <Text style={s.sub}>{subtitle}</Text> : null}</View>;
 }
+
 export function Card({ children, style }: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   return <View style={[s.card, style]}>{children}</View>;
 }
+
+export function WaveCard({ color = colors.accent, children, style, padding = 20 }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number }>) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const lift = useRef(new Animated.Value(12)).current;
+  useFocusEffect(useCallback(() => {
+    opacity.setValue(0); lift.setValue(12);
+    const animation = Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 360, useNativeDriver: true }),
+      Animated.spring(lift, { toValue: 0, damping: 18, stiffness: 125, useNativeDriver: true }),
+    ]);
+    animation.start(); return () => animation.stop();
+  }, [opacity, lift]));
+  return <Animated.View style={[{ marginTop: 10, opacity, transform: [{ translateY: lift }] }, style]}>
+    <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
+    <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>{children}</View>
+  </Animated.View>;
+}
+
 export function Field(props: TextInputProps) {
   return <TextInput placeholderTextColor={colors.muted} selectionColor={colors.accent} {...props} style={[s.field, props.style]} />;
 }
-export function Button({ title, onPress }: { title: string; onPress: () => void }) {
+
+export function Button({ title, onPress, color = colors.accent }: { title: string; onPress: () => void; color?: string }) {
   const scale = useRef(new Animated.Value(1)).current;
-  return <Animated.View style={{ transform: [{ scale }] }}><Pressable accessibilityRole="button" onPress={onPress} onPressIn={() => Animated.spring(scale, { toValue: 0.975, useNativeDriver: true, speed: 35 }).start()} onPressOut={() => Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 28 }).start()} style={s.button}><Text style={s.buttonText}>{title}</Text></Pressable></Animated.View>;
+  return <Animated.View style={{ transform: [{ scale }] }}><Pressable accessibilityRole="button" onPress={onPress} onPressIn={() => Animated.spring(scale, { toValue: 0.975, useNativeDriver: true, speed: 35 }).start()} onPressOut={() => Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 28 }).start()} style={[s.button, { backgroundColor: color }]}><Text style={s.buttonText}>{title}</Text></Pressable></Animated.View>;
 }
+
 export function Progress({ value, color = colors.accent }: { value: number; color?: string }) {
   const percentage = Math.max(0, Math.min(100, value));
   const width = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(width, { toValue: percentage, duration: 650, useNativeDriver: false }).start(); }, [percentage, width]);
   return <View accessibilityLabel={`Progress: ${Math.round(percentage)} percent`} style={s.track}><Animated.View style={[s.fill, { width: width.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: color }]} /></View>;
 }
+
 export function money(amount: number) {
   return new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(amount);
 }
+
+export function SectionTitle({ children, action }: React.PropsWithChildren<{ action?: string }>) {
+  return <View style={s.sectionTitleRow}><Text style={s.sectionTitle}>{children}</Text>{action ? <Text style={s.sectionAction}>{action}</Text> : null}</View>;
+}
+
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 18 },
-  eyebrow: { color: colors.accent, fontSize: 10, letterSpacing: 1.8, fontWeight: '900', marginBottom: 8 },
-  title: { color: colors.text, fontSize: 31, fontWeight: '800', letterSpacing: -1.1 },
-  sub: { color: colors.muted, fontSize: 13, marginTop: 7, lineHeight: 19 },
-  card: { backgroundColor: colors.surface, borderColor: '#EEE8DA', borderWidth: 1, borderRadius: 25, padding: 17, shadowColor: '#65513B', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.075, shadowRadius: 18, elevation: 3 },
-  field: { backgroundColor: '#F7F2E8', borderColor: '#EAE3D5', borderWidth: 1, borderRadius: 15, color: colors.text, padding: 15, marginVertical: 5, fontSize: 15 },
-  button: { backgroundColor: colors.accent, borderRadius: 18, minHeight: 54, alignItems: 'center', justifyContent: 'center', marginTop: 16, shadowColor: '#6D429B', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.22, shadowRadius: 9, elevation: 4 },
-  buttonText: { color: '#FFFCF5', fontWeight: '800', fontSize: 15 },
-  track: { height: 9, backgroundColor: '#EDE7D9', borderRadius: 20, overflow: 'hidden', marginTop: 10 },
+  // Reserve space for the floating five-tab dock (66px high + bottom safe area + breathing room).
+  // This keeps the final list row and form actions scrollable above the dock on iPhones.
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 18, paddingBottom: 112 },
+  pageTitle: { marginBottom: 19, paddingTop: 5 },
+  eyebrow: { color: colors.sage, fontSize: 10, letterSpacing: 1.8, fontWeight: '900', marginBottom: 5 },
+  title: { color: colors.ink, fontFamily: fontLight, fontSize: 40, lineHeight: 46 },
+  titleBold: { color: colors.ink, fontFamily: fontBold },
+  sub: { color: colors.muted, fontSize: 12, marginTop: 5, lineHeight: 18 },
+  card: { backgroundColor: colors.surface, borderColor: '#EAE2D2', borderWidth: 1, borderRadius: 26, padding: 17, shadowColor: '#65513B', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.055, shadowRadius: 15, elevation: 2 },
+  field: { backgroundColor: '#FFFFFF', borderColor: '#EEE8DC', borderWidth: 1, borderRadius: 15, color: colors.ink, padding: 14, marginVertical: 5, fontSize: 14 },
+  button: { borderRadius: 16, minHeight: 51, alignItems: 'center', justifyContent: 'center', marginTop: 15, paddingHorizontal: 18, shadowColor: '#6D429B', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.16, shadowRadius: 9, elevation: 3 },
+  buttonText: { color: colors.white, fontFamily: fontBold, fontSize: 17, letterSpacing: 0.2 },
+  track: { height: 10, backgroundColor: '#D9C9E9', borderRadius: 20, overflow: 'hidden', marginTop: 10 },
   fill: { height: '100%', borderRadius: 20 },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 23, marginBottom: 10 },
+  sectionTitle: { color: colors.ink, fontFamily: fontBold, fontSize: 23 },
+  sectionAction: { color: colors.accent, fontFamily: fontBold, fontSize: 14 },
 });

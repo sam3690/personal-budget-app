@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, dev]
   pull_request:
 
 jobs:
@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install
+      - name: Dependency security audit
+        run: npm audit --json || true
       - name: TypeScript
         run: npm run typecheck
       - name: Expo dependency compatibility
