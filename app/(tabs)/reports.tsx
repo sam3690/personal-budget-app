@@ -12,11 +12,11 @@ export default function ReportsScreen(){
  useResetScrollOnFocus(scrollRef);
  const budgetData=useBudget();
  const {transactions,categories,monthlyIncome,salaryOverrides,payrollByMonth}=budgetData;
+ const [monthOffset,setMonthOffset]=useState(0);
+ const selected=new Date(new Date().getFullYear(),new Date().getMonth()+monthOffset,1);
  const [exporting,setExporting]=useState(false);
  const exportMonth=selected.getFullYear()+'-'+String(selected.getMonth()+1).padStart(2,'0');
  const exportMonthReport=async()=>{try{setExporting(true);await exportBudgetWorkbook(budgetData,exportMonth);}catch(error){Alert.alert('Export failed',error instanceof Error?error.message:'Could not export this month.');}finally{setExporting(false);}};
- const [monthOffset,setMonthOffset]=useState(0);
- const selected=new Date(new Date().getFullYear(),new Date().getMonth()+monthOffset,1);
  const key=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
  const start=selected;const end=new Date(selected.getFullYear(),selected.getMonth()+1,1);
  const monthTransactions=transactions.filter(t=>new Date(t.date)>=start&&new Date(t.date)<end);
