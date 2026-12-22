@@ -7,7 +7,7 @@ import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function TransactionsScreen(){
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const {transactions,categories,paymentMethods,addTransaction,updateTransaction,deleteTransaction}=useBudget();
  const [kind,setKind]=useState<'expense'|'income'>('expense'),[title,setTitle]=useState(''),[amount,setAmount]=useState(''),[categoryId,setCategoryId]=useState(categories.find(c=>c.kind==='expense')?.id??''),[paymentMethod,setPaymentMethod]=useState(paymentMethods[0]??'Cash'),[notes,setNotes]=useState(''),[date,setDate]=useState(new Date().toISOString().slice(0,10)),[editing,setEditing]=useState<string|null>(null),[filter,setFilter]=useState<'all'|'expense'|'income'>('all');
