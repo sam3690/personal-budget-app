@@ -15,6 +15,8 @@ export const colors = {
   orange: '#FFB703',
   sage: '#758A68',
   olive: '#758A68',
+  oliveDark: '#5A6B4D',
+  lightOlive: '#E2EBDD',
   blue: '#58B9EA',
   sky: '#58B9EA',
   teal: '#77A58B',
