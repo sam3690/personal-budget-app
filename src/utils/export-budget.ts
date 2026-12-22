@@ -81,11 +81,11 @@ export async function exportTransactionsCSV(data:ExportData, selectedMonth?:stri
    new Date(t.date).toLocaleDateString('en-CA'),t.kind==='income'?'Income':'Expense',t.title,
    data.categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized',String(t.amount),t.paymentMethod,t.notes
   ])];
- const csv=rows.map(row=>row.map(value=>{const text=String(value??'');return '"'+text.replace(/"/g,'""')+'"';}).join(',')).join('\\r\\n');
+ const csv=rows.map(row=>row.map(value=>{const text=String(value??'');return '"'+text.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');
  const filename='PocketBudget-Transactions-'+(selectedMonth??'All')+'.csv';
  if(!FileSystem.cacheDirectory)throw new Error('Temporary file storage is unavailable on this device.');
  const uri=FileSystem.cacheDirectory+filename;
- await FileSystem.writeAsStringAsync(uri,'\\uFEFF'+csv,{encoding:FileSystem.EncodingType.UTF8});
+ await FileSystem.writeAsStringAsync(uri,'\uFEFF'+csv,{encoding:FileSystem.EncodingType.UTF8});
  if(!(await Sharing.isAvailableAsync()))throw new Error('File sharing is not available on this device.');
  await Sharing.shareAsync(uri,{mimeType:'text/csv',dialogTitle:'Export PocketBudget transactions'});
 }
