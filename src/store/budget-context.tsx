@@ -7,11 +7,11 @@ export type SavingsGoal = { id: string; name: string; target: number; startingBa
 export type SavingsEntry = { id: string; goalId: string; amount: number; date: string; kind: 'contribution' | 'withdrawal'; notes: string };
 export type PlannedExpense = { id: string; title: string; categoryId: string; amount: number; date: string };
 export type PayrollMonth = { groceryDeduction: number; reimbursementExpected: number; reimbursementReceived: boolean };
-type State = { mascot: number | null; plannedExpenses: PlannedExpense[]; monthlyIncome: number; salaryOverrides: Record<string, number>; payrollByMonth: Record<string, PayrollMonth>; warningPercent: number; categories: Category[]; transactions: Transaction[]; paymentMethods: string[]; savingsGoals: SavingsGoal[]; savingsEntries: SavingsEntry[] };
+type State = { mascot: number | null; hasSeenTour: boolean; plannedExpenses: PlannedExpense[]; monthlyIncome: number; salaryOverrides: Record<string, number>; payrollByMonth: Record<string, PayrollMonth>; warningPercent: number; categories: Category[]; transactions: Transaction[]; paymentMethods: string[]; savingsGoals: SavingsGoal[]; savingsEntries: SavingsEntry[] };
 type NewTransaction = Omit<Transaction, 'id' | 'date'> & { date?: string };
 type NewSavingsEntry = Omit<SavingsEntry, 'id' | 'date'> & { date?: string };
 type NewPlannedExpense = Omit<PlannedExpense, 'id'>;
-type Ctx = State & { loaded: boolean;
+type Ctx = State & { loaded: boolean; setHasSeenTour: (seen: boolean) => void; resetAppData: () => Promise<void>;
   addTransaction: (t: NewTransaction) => void; updateTransaction: (id: string, t: NewTransaction) => void; deleteTransaction: (id: string) => void;
   addCategory: (c: Omit<Category, 'id'>) => void; updateCategory: (id: string, c: Omit<Category, 'id'>) => void; deleteCategory: (id: string) => void;
   updateIncome: (n: number) => void; setSalaryOverride: (month: string, value: number | null) => void; setPayrollMonth: (month: string, settings: PayrollMonth) => void;
@@ -23,20 +23,17 @@ type Ctx = State & { loaded: boolean;
 };
 const KEY = 'pocketbudget:v2';
 const starterCategories: Category[] = [
-  {id:'wife-pocket',name:"Wife's pocket money",monthlyBudget:2500,color:'#9BE7B2',kind:'expense'},
-  {id:'personal',name:'Personal spending',monthlyBudget:2500,color:'#86B9E8',kind:'expense'},
-  {id:'food-outside',name:'Meals / food outside home',monthlyBudget:5000,color:'#F2B477',kind:'expense'},
-  {id:'mobile',name:'Mobile / internet',monthlyBudget:1500,color:'#7CD8CF',kind:'expense'},
-  {id:'subscriptions',name:'Subscriptions & software',monthlyBudget:6000,color:'#A8B5C7',kind:'expense'},
-  {id:'transport',name:'Transport / commute extras',monthlyBudget:1000,color:'#B6A0F5',kind:'expense'},
-  {id:'medical',name:'Medical / pharmacy',monthlyBudget:1000,color:'#E58C83',kind:'expense'},
-  {id:'household',name:'Household / shared purchases',monthlyBudget:1500,color:'#A6C58B',kind:'expense'},
-  {id:'debt-rosca',name:'Debt / ROSCA payments',monthlyBudget:0,color:'#D78AA9',kind:'expense'},
-  {id:'clothing-outings',name:'Clothing / outings',monthlyBudget:1500,color:'#F3A6B6',kind:'expense'},
-  {id:'misc',name:'Miscellaneous',monthlyBudget:1500,color:'#A8B5C7',kind:'expense'},
+  {id:'food',name:'Food & dining',monthlyBudget:0,color:'#F2B477',kind:'expense'},
+  {id:'transport',name:'Transport',monthlyBudget:0,color:'#86B9E8',kind:'expense'},
+  {id:'shopping',name:'Shopping',monthlyBudget:0,color:'#F3A6B6',kind:'expense'},
+  {id:'bills',name:'Bills & utilities',monthlyBudget:0,color:'#7CD8CF',kind:'expense'},
+  {id:'health',name:'Health',monthlyBudget:0,color:'#E58C83',kind:'expense'},
+  {id:'entertainment',name:'Entertainment',monthlyBudget:0,color:'#B6A0F5',kind:'expense'},
+  {id:'personal',name:'Personal',monthlyBudget:0,color:'#A6C58B',kind:'expense'},
+  {id:'other',name:'Other expenses',monthlyBudget:0,color:'#A8B5C7',kind:'expense'},
   {id:'other-income',name:'Other income',monthlyBudget:0,color:'#9BE7B2',kind:'income'},
 ];
-const initial: State = { mascot: null, plannedExpenses: [], monthlyIncome: 47000, salaryOverrides: {}, payrollByMonth: {}, warningPercent: 85, categories: starterCategories, transactions: [], paymentMethods: ['Cash','Debit Card','Credit Card','Bank Transfer','Easypaisa / JazzCash','Other'], savingsGoals: [{id:'emergency',name:'Emergency fund',target:0,startingBalance:0},{id:'personal-savings',name:'Personal savings',target:0,startingBalance:0},{id:'other',name:'Other goal',target:0,startingBalance:0}], savingsEntries: [] };
+const initial: State = { mascot: null, hasSeenTour: false, plannedExpenses: [], monthlyIncome: 0, salaryOverrides: {}, payrollByMonth: {}, warningPercent: 85, categories: starterCategories, transactions: [], paymentMethods: ['Cash','Debit Card','Credit Card','Bank Transfer','Mobile Wallet','Other'], savingsGoals: [], savingsEntries: [] };
 const C = createContext<Ctx | null>(null);
 const id = () => 'pb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8);
 export function BudgetProvider({children}: React.PropsWithChildren) {
@@ -45,6 +42,8 @@ export function BudgetProvider({children}: React.PropsWithChildren) {
   useEffect(()=>{let active=true; AsyncStorage.getItem(KEY).then(raw=>{if(!active||!raw)return;try{const saved=JSON.parse(raw) as Partial<State>;setState({...initial,...saved,payrollByMonth:saved.payrollByMonth??{},plannedExpenses:saved.plannedExpenses??[],categories:saved.categories??initial.categories,transactions:(saved.transactions??[]).map((t:any)=>({...t,categoryId:t.categoryId??starterCategories.find(c=>c.name===t.category)?.id??starterCategories[0].id,paymentMethod:t.paymentMethod??'Cash',notes:t.notes??''}))})}catch{setState(initial)}}).catch(()=>{}).finally(()=>{if(active)setLoaded(true)});return()=>{active=false}},[]);
   useEffect(()=>{if(loaded){const snapshot=JSON.stringify(state);writeQueue.current=writeQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem(KEY,snapshot)).catch(()=>{});}},[state,loaded]);
   const value = useMemo<Ctx>(()=>({...state,loaded,
+    setHasSeenTour:seen=>setState(s=>({...s,hasSeenTour:seen})),
+    resetAppData:async()=>{setState(initial);await writeQueue.current.catch(()=>{});await AsyncStorage.removeItem(KEY).catch(()=>{});},
     addTransaction:t=>setState(s=>({...s,transactions:[{...t,id:id(),date:t.date??new Date().toISOString()},...s.transactions]})),
     updateTransaction:(transactionId,t)=>setState(s=>({...s,transactions:s.transactions.map(x=>x.id===transactionId?{...t,id:x.id,date:t.date??x.date}:x)})),
     deleteTransaction:transactionId=>setState(s=>({...s,transactions:s.transactions.filter(x=>x.id!==transactionId)})),
