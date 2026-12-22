@@ -130,21 +130,25 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
               height: androidLiquidHeight,
               transform: [{ translateX: androidWaveTranslate }],
             }}>
-              <Svg
-                width={cardSize.width * 2}
-                height={androidLiquidHeight}
-                viewBox="0 0 200 100"
-                preserveAspectRatio="none"
-              >
-                <Path
-                  d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 T125 12 T150 12 T175 12 T200 12 V100 H0Z"
-                  fill={fillColor}
-                />
-                <Path
-                  d="M0 20 Q12.5 17 25 20 T50 20 T75 20 T100 20 T125 20 T150 20 T175 20 T200 20 V100 H0Z"
-                  fill="rgba(255,255,255,0.10)"
-                />
-              </Svg>
+              {[0, 1].map((tile) => (
+                <Svg
+                  key={tile}
+                  width={cardSize.width}
+                  height={androidLiquidHeight}
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  style={{ position: 'absolute', left: tile * cardSize.width, top: 0 }}
+                >
+                  <Path
+                    d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 V100 H0Z"
+                    fill={fillColor}
+                  />
+                  <Path
+                    d="M0 20 Q12.5 17 25 20 T50 20 T75 20 T100 20 V100 H0Z"
+                    fill="rgba(255,255,255,0.10)"
+                  />
+                </Svg>
+              ))}
             </Animated.View>
           </View>
         ) : null
