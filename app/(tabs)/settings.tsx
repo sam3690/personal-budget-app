@@ -1,5 +1,6 @@
+import React, { useRef } from 'react';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, useRef } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Field, PageTitle, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
