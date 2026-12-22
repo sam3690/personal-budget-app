@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
@@ -38,9 +38,14 @@ export function Card({ children, style }: React.PropsWithChildren<{ style?: Styl
   return <View style={[s.card, style]}>{children}</View>;
 }
 
-export function WaveCard({ color = colors.accent, children, style, padding = 20 }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number }>) {
+export function WaveCard({ color = colors.accent, children, style, padding = 20, fill, fillColor = 'rgba(255,255,255,0.19)' }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number; fill?: number; fillColor?: string }>) {
   const opacity = useRef(new Animated.Value(0)).current;
   const lift = useRef(new Animated.Value(12)).current;
+  const liquid = useRef(new Animated.Value(0)).current;
+  const waveMotion = useRef(new Animated.Value(0)).current;
+  const [waveWidth, setWaveWidth] = useState(0);
+  const percentage = Math.max(0, Math.min(100, Number.isFinite(fill ?? 0) ? fill ?? 0 : 0));
+
   useFocusEffect(useCallback(() => {
     opacity.setValue(0); lift.setValue(12);
     const animation = Animated.parallel([
@@ -49,9 +54,47 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20 
     ]);
     animation.start(); return () => animation.stop();
   }, [opacity, lift]));
+
+  useEffect(() => {
+    Animated.timing(liquid, { toValue: percentage, duration: 1100, useNativeDriver: false }).start();
+  }, [liquid, percentage]);
+
+  useEffect(() => {
+    if (fill === undefined || percentage <= 0 || waveWidth <= 0) return;
+    waveMotion.setValue(0);
+    const animation = Animated.loop(Animated.timing(waveMotion, {
+      toValue: 1, duration: 7200, easing: Easing.linear, useNativeDriver: true,
+    }));
+    animation.start();
+    return () => animation.stop();
+  }, [fill, percentage, waveMotion, waveWidth]);
+
+  const waveTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth] });
+  const secondaryTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth * 0.72] });
+
   return <Animated.View style={[{ marginTop: 10, opacity, transform: [{ translateY: lift }] }, style]}>
     <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
-    <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>{children}</View>
+    <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
+      {fill !== undefined && <Animated.View
+        pointerEvents="none"
+        onLayout={(event) => setWaveWidth(event.nativeEvent.layout.width)}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: liquid.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), overflow: 'hidden' }}
+      >
+        {waveWidth > 0 && <>
+          <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: waveTranslate }] }}>
+            <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+              <Path d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 T125 12 T150 12 T175 12 T200 12 V100 H0Z" fill={fillColor}/>
+            </Svg>
+          </Animated.View>
+          <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: secondaryTranslate }] }}>
+            <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+              <Path d="M0 18 Q12.5 13 25 18 T50 18 T75 18 T100 18 T125 18 T150 18 T175 18 T200 18 Q187.5 23 175 21 T150 21 T125 21 T100 21 T75 21 T50 21 T25 21 T0 21Z" fill="rgba(255,255,255,0.10)"/>
+            </Svg>
+          </Animated.View>
+        </>}
+      </Animated.View>}
+      <View style={{ position: 'relative', zIndex: 1 }}>{children}</View>
+    </View>
   </Animated.View>;
 }
 

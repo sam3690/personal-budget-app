@@ -1,20 +1,18 @@
 import React, { useRef } from 'react';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { Button, Card, Field, PageTitle, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
-import { exportBudgetWorkbook } from '@/utils/export-budget';
 
 export default function SettingsScreen(){
  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
+ const router=useRouter();
  const budgetData=useBudget();
- const {monthlyIncome,salaryOverrides,payrollByMonth,warningPercent,paymentMethods,updateIncome,setSalaryOverride,setPayrollMonth,setWarningPercent,setPaymentMethods}=budgetData;
- const [exporting,setExporting]=useState(false);
- const exportWorkbook=async()=>{try{setExporting(true);await exportBudgetWorkbook(budgetData);}catch(error){Alert.alert('Export failed',error instanceof Error?error.message:'Could not create the Excel workbook.');}finally{setExporting(false);}};
+ const {resetAppData,setHasSeenTour,monthlyIncome,salaryOverrides,payrollByMonth,warningPercent,paymentMethods,updateIncome,setSalaryOverride,setPayrollMonth,setWarningPercent,setPaymentMethods}=budgetData;
  const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
  const [income,setIncome]=useState(String(monthlyIncome)),[override,setOverride]=useState(''),[methods,setMethods]=useState(paymentMethods.join('\n')),[warning,setWarning]=useState(String(warningPercent));
  const payroll=payrollByMonth[month]??{groceryDeduction:14345,reimbursementExpected:14000,reimbursementReceived:false};
@@ -31,7 +29,18 @@ export default function SettingsScreen(){
   <Card style={s.card}><Text style={s.cardTitle}>This month’s salary</Text><Text style={s.label}>ACTUAL TAKE-HOME · PKR</Text><Field value={override} onChangeText={setOverride} keyboardType="number-pad" placeholder={'Baseline: '+money(monthlyIncome)}/><Button title="Save monthly override" onPress={saveOverride}/><Text style={s.help}>Leave blank and save to return to your baseline.</Text></Card>
   <Text style={s.heading}>Payroll & reimbursements</Text><Card><Text style={s.label}>GROCERY PAYROLL DEDUCTION · PKR</Text><Field value={deduction} onChangeText={setDeduction} keyboardType="number-pad" placeholder="14345"/><Text style={s.label}>EXPECTED REIMBURSEMENT · PKR</Text><Field value={reimbursement} onChangeText={setReimbursement} keyboardType="number-pad" placeholder="14000"/><Pressable onPress={()=>setReceived(v=>!v)} style={s.toggleRow}><View style={[s.toggle,{backgroundColor:received?colors.sage:colors.border}]}><View style={[s.toggleKnob,received&&s.toggleKnobOn]}/></View><View style={{flex:1}}><Text style={s.dataTitle}>Reimbursement received</Text><Text style={s.help}>{received?'Included in available cash this month.':'Not counted until the money actually arrives.'}</Text></View></Pressable><Button title="Save payroll details" onPress={savePayroll}/></Card>
   <Text style={s.heading}>Budget preferences</Text><Card><Text style={s.label}>NEAR-LIMIT ALERT · PERCENT</Text><Field value={warning} onChangeText={setWarning} keyboardType="number-pad" placeholder="85"/><Text style={s.help}>Categories are flagged as near limit at this percentage of their monthly cap.</Text><Text style={s.label}>PAYMENT METHODS · ONE PER LINE</Text><Field value={methods} onChangeText={setMethods} multiline numberOfLines={5} placeholder="Cash\nDebit Card"/><Button title="Save preferences" onPress={save}/></Card>
-  <Text style={s.heading}>Your data</Text><Card><View style={s.dataRow}><Ionicons name="document-text-outline" size={21} color={colors.sage}/><Text style={s.dataTitle}>Beautiful Excel workbook</Text></View><Text style={s.help}>Export a visual overview, payroll and cash-flow summary, category performance, a 12-month trend, transactions, savings goals and planned expenses.</Text><Pressable disabled={exporting} onPress={exportWorkbook} style={[s.exportButton,exporting&&{opacity:.65}]}>{exporting?<ActivityIndicator color={colors.white}/>:<Ionicons name="download-outline" size={19} color={colors.white}/>}<Text style={s.exportText}>{exporting?'Preparing workbook…':'Export Excel workbook (.xlsx)'}</Text></Pressable></Card><Card><View style={s.dataRow}><Ionicons name="document-text-outline" size={21} color={colors.sage}/><Text style={s.dataTitle}>Beautiful Excel workbook</Text></View><Text style={s.help}>Export your budget with a visual overview, payroll and cash-flow summary, category performance, a 12-month trend, transactions, savings goals and planned expenses.</Text><Pressable disabled={exporting} onPress={exportWorkbook} style={[s.exportButton,exporting&&{opacity:.65}]}>{exporting?<ActivityIndicator color={colors.white}/>:<Ionicons name="download-outline" size={19} color={colors.white}/>}<Text style={s.exportText}>{exporting?'Preparing workbook…':'Export Excel workbook (.xlsx)'}</Text></Pressable></Card><Card><View style={s.dataRow}><Ionicons name="phone-portrait-outline" size={19} color={colors.accent}/><Text style={s.dataTitle}>Stored on this device</Text></View><Text style={s.help}>This version uses local AsyncStorage. Cloud sync, accounts, shared workspaces and automatic backup are not implemented yet. Keep an exported workbook somewhere safe.</Text></Card>
+  <Text style={s.heading}>Testing & onboarding</Text>
+  <Card>
+   <View style={s.dataRow}><Ionicons name="compass-outline" size={19} color={colors.accent}/><Text style={s.dataTitle}>App tour</Text></View>
+   <Text style={s.help}>Walk through Home, Wallet, Budget, Savings and Plans. You can replay the guided tour whenever you need it.</Text>
+   <Button title="Replay app tour" onPress={()=>{setHasSeenTour(false);router.replace('/');}}/>
+  </Card>
+  <Card style={s.card}>
+   <View style={s.dataRow}><Ionicons name="refresh-circle-outline" size={19} color={colors.accent}/><Text style={s.dataTitle}>Reset app data</Text></View>
+   <Text style={s.help}>Clears transactions, income settings, savings, planned expenses and customizations on this device. Generic categories and payment methods will be restored. The app will restart from the welcome flow.</Text>
+   <Button title="Reset all app data" color={colors.danger} onPress={()=>Alert.alert('Reset all app data?','This permanently clears all PocketBudget data stored on this device. This cannot be undone.',[{text:'Cancel',style:'cancel'},{text:'Reset data',style:'destructive',onPress:async()=>{await resetAppData();router.replace('/');}}])}/>
+  </Card>
+  <Text style={s.heading}>Your data</Text><Card><View style={s.dataRow}><Ionicons name="phone-portrait-outline" size={19} color={colors.accent}/><Text style={s.dataTitle}>Stored on this device</Text></View><Text style={s.help}>Your budget data is stored locally on this device. Transaction exports are available directly from Wallet. Full app backup and restore is not implemented yet.</Text></Card>
   <Text style={s.footer}>PocketBudget · Built to make every rupee count.</Text>
  </ScrollView></Screen>;
 }
