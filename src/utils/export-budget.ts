@@ -26,9 +26,9 @@ function sheet(rows:any[][],widths:number[],freeze='A2'){
 function styleRange(ws:XLSX.WorkSheet,range:string,style:any){
  const r=XLSX.utils.decode_range(range);for(let R=r.s.r;R<=r.e.r;R++)for(let C=r.s.c;C<=r.e.c;C++){const ref=XLSX.utils.encode_cell({r:R,c:C});if(ws[ref])ws[ref].s={...(ws[ref].s??{}),...style};}
 }
-export async function exportBudgetWorkbook(data:ExportData){
+export async function exportBudgetWorkbook(data:ExportData, selectedMonth?:string){
  const wb=XLSX.utils.book_new();wb.Props={Title:'PocketBudget | Personal Finance Dashboard',Subject:'Budget, spending and savings report',Author:'PocketBudget',CreatedDate:new Date()};
- const now=new Date(), current=monthKey(now),salary=data.salaryOverrides[current]??data.monthlyIncome;
+ const now=new Date(), current=selectedMonth??monthKey(now), reportDate=selectedMonth?new Date(Number(selectedMonth.slice(0,4)),Number(selectedMonth.slice(5,7))-1,1):now, salary=data.salaryOverrides[current]??data.monthlyIncome;
  const payroll=data.payrollByMonth[current]??{groceryDeduction:0,reimbursementExpected:0,reimbursementReceived:false};
  const received=payroll.reimbursementReceived?payroll.reimbursementExpected:0;
  const monthTx=data.transactions.filter(t=>monthKey(new Date(t.date))===current);
@@ -40,7 +40,7 @@ export async function exportBudgetWorkbook(data:ExportData){
  const pct=budget?spent/budget:0;
  const overview=[
   ['POCKETBUDGET','PERSONAL FINANCE DASHBOARD'],['A clearer picture of your money','Generated '+now.toLocaleString('en-PK')],
-  [],['MONTHLY SNAPSHOT',now.toLocaleDateString('en-PK',{month:'long',year:'numeric'}),''],
+  [],['MONTHLY SNAPSHOT',reportDate.toLocaleDateString('en-PK',{month:'long',year:'numeric'}),''],
   ['AVAILABLE CASH','TOTAL SPENT','CATEGORY PLAN'],
   [cash,spent,budget],
   ['SAVINGS NET','OTHER INCOME','BUDGET USED'],
@@ -56,7 +56,7 @@ export async function exportBudgetWorkbook(data:ExportData){
  for(const cell of ['A6','B6','C6','A8','B8','A11','B11','B12','B13','B14','B15','B16','B17','B18'])if(ov[cell])ov[cell].z=moneyFmt;
  if(ov['C8'])ov['C8'].z='0%';ov['!autofilter']={ref:`A19:E${19+Math.max(1,catRows.length)}`};
  XLSX.utils.book_append_sheet(wb,ov,'Overview');
- const txRows:any[][]=[['DATE','TYPE','DESCRIPTION','CATEGORY','AMOUNT (PKR)','PAYMENT METHOD','NOTES'],...data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>[dateValue(t.date),t.kind==='income'?'Income':'Expense',t.title,data.categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized',t.amount,t.paymentMethod,t.notes])];
+ const txRows:any[][]=[['DATE','TYPE','DESCRIPTION','CATEGORY','AMOUNT (PKR)','PAYMENT METHOD','NOTES'],...(selectedMonth?data.transactions.filter(t=>monthKey(new Date(t.date))===selectedMonth):data.transactions).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>[dateValue(t.date),t.kind==='income'?'Income':'Expense',t.title,data.categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized',t.amount,t.paymentMethod,t.notes])];
  const tx=sheet(txRows,[16,13,30,27,18,22,42]);styleRange(tx,'A1:G1',headerStyle);if(txRows.length>1)styleRange(tx,`A2:G${txRows.length}`,cellStyle);for(let i=2;i<=txRows.length;i++){if(tx['A'+i] instanceof Object)tx['A'+i].z=dateFmt;if(tx['E'+i])tx['E'+i].z=moneyFmt;}tx['!autofilter']={ref:`A1:G${Math.max(1,txRows.length)}`};XLSX.utils.book_append_sheet(wb,tx,'Transactions');
  const trend:any[][]=[['MONTH','EXPENSES (PKR)','INCOME (PKR)','NET (PKR)','SPENDING BAR']];
  for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=monthKey(d),list=data.transactions.filter(t=>monthKey(new Date(t.date))===k),e=list.filter(t=>t.kind==='expense').reduce((a,t)=>a+t.amount,0),inc=list.filter(t=>t.kind==='income').reduce((a,t)=>a+t.amount,0);trend.push([d.toLocaleDateString('en-PK',{month:'short',year:'numeric'}),e,inc,inc-e,'']);}
@@ -72,4 +72,20 @@ export async function exportBudgetWorkbook(data:ExportData){
  await FileSystem.writeAsStringAsync(uri,bytes,{encoding:FileSystem.EncodingType.Base64});
  if(!(await Sharing.isAvailableAsync()))throw new Error('File sharing is not available on this device.');
  await Sharing.shareAsync(uri,{mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',dialogTitle:'Export PocketBudget workbook',UTI:'com.microsoft.excel.xlsx'});
+}
+
+
+export async function exportTransactionsCSV(data:ExportData, selectedMonth?:string){
+ const rows=[['Date','Type','Description','Category','Amount (PKR)','Payment Method','Notes'],
+  ...data.transactions.filter(t=>!selectedMonth||monthKey(new Date(t.date))===selectedMonth).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>[
+   new Date(t.date).toLocaleDateString('en-CA'),t.kind==='income'?'Income':'Expense',t.title,
+   data.categories.find(c=>c.id===t.categoryId)?.name??'Uncategorized',String(t.amount),t.paymentMethod,t.notes
+  ])];
+ const csv=rows.map(row=>row.map(value=>{const text=String(value??'');return '"'+text.replace(/"/g,'""')+'"';}).join(',')).join('\\r\\n');
+ const filename='PocketBudget-Transactions-'+(selectedMonth??'All')+'.csv';
+ if(!FileSystem.cacheDirectory)throw new Error('Temporary file storage is unavailable on this device.');
+ const uri=FileSystem.cacheDirectory+filename;
+ await FileSystem.writeAsStringAsync(uri,'\\uFEFF'+csv,{encoding:FileSystem.EncodingType.UTF8});
+ if(!(await Sharing.isAvailableAsync()))throw new Error('File sharing is not available on this device.');
+ await Sharing.shareAsync(uri,{mimeType:'text/csv',dialogTitle:'Export PocketBudget transactions'});
 }
