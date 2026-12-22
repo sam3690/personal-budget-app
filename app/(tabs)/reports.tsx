@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Card, PageTitle, Progress, Screen, WaveCard, money } from '@/components/ui';
+import { ScrollView, StyleSheet, Text, View, useRef } from 'react-native';
+import { Card, PageTitle, Progress, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function ReportsScreen(){
+ const scrollRef = useRef<ScrollView>(null);
+ useResetScrollOnFocus(scrollRef);
  const {transactions,categories,monthlyIncome,salaryOverrides,payrollByMonth}=useBudget();
  const [monthOffset,setMonthOffset]=useState(0);
  const selected=new Date(new Date().getFullYear(),new Date().getMonth()+monthOffset,1);
@@ -21,7 +23,7 @@ export default function ReportsScreen(){
  const planned=expenseCategories.reduce((a,c)=>a+c.monthlyBudget,0);
  const months=useMemo(()=>Array.from({length:12},(_,i)=>{const d=new Date(selected.getFullYear(),selected.getMonth()-11+i,1);const next=new Date(d.getFullYear(),d.getMonth()+1,1);const total=transactions.filter(t=>t.kind==='expense'&&new Date(t.date)>=d&&new Date(t.date)<next).reduce((a,t)=>a+t.amount,0);return {label:d.toLocaleDateString('en-PK',{month:'short',year:'2-digit'}),total};}),[transactions,selected.getFullYear(),selected.getMonth()]);
  const max=Math.max(planned,...months.map(m=>m.total),1);
- return <Screen><ScrollView contentContainerStyle={s.content}><PageTitle eyebrow="Understand your patterns" title="Monthly reports" subtitle="Review category performance and compare your spending over time."/>
+ return <Screen><ScrollView ref={scrollRef} contentContainerStyle={s.content}><PageTitle eyebrow="Understand your patterns" title="Monthly reports" subtitle="Review category performance and compare your spending over time."/>
  <WaveCard color={colors.purple} style={s.hero}><View style={s.monthNav}><Text onPress={()=>setMonthOffset(x=>x-1)} style={s.nav}>‹</Text><Text style={s.month}>{selected.toLocaleDateString('en-PK',{month:'long',year:'numeric'})}</Text><Text onPress={()=>setMonthOffset(x=>Math.min(0,x+1))} style={[s.nav,monthOffset===0&&{opacity:.25}]}>›</Text></View><View style={s.stats}><View><Text style={s.label}>CASH AFTER PAYROLL</Text><Text style={s.value}>{money(cashAfterPayroll)}</Text></View><View><Text style={s.label}>SPENT</Text><Text style={s.value}>{money(spent)}</Text></View></View><View style={s.stats}><View><Text style={s.label}>REIMBURSEMENT RECEIVED</Text><Text style={s.value}>{money(payroll.reimbursementReceived?payroll.reimbursementExpected:0)}</Text></View><View><Text style={s.label}>BUDGET REMAINING</Text><Text style={s.value}>{money(planned-spent)}</Text></View></View><Text style={s.heroSub}>Salary {money(salary)} · Grocery deduction {money(payroll.groceryDeduction)} · Other income {money(extraIncome)}</Text><Text style={s.heroSub}>{monthTransactions.length} transactions recorded</Text></WaveCard>
  <Text style={s.heading}>Category breakdown</Text><Card>{rows.length===0?<Text style={s.sub}>No expense categories configured.</Text>:rows.map(c=><View key={c.id} style={s.category}><View style={s.row}><View style={{flex:1}}><Text style={s.name}>{c.name}</Text><Text style={s.sub}>Planned {money(c.monthlyBudget)}</Text></View><View style={{alignItems:'flex-end'}}><Text style={s.value}>{money(c.actual)}</Text><Text style={[s.sub,c.actual>c.monthlyBudget?{color:colors.danger}:null]}>{c.monthlyBudget>0?Math.round(c.actual/c.monthlyBudget*100)+'% used':'No budget'}</Text></View></View><Progress value={c.monthlyBudget>0?c.actual/c.monthlyBudget*100:0}/></View>)}</Card>
  <Text style={s.heading}>12-month spending trend</Text><Card><Text style={s.sub}>Actual expenses by month</Text>{months.map(m=><View key={m.label} style={s.trend}><Text style={s.monthLabel}>{m.label}</Text><View style={s.track}><View style={[s.fill,{width:(m.total/max*100)+'%'}]}/></View><Text style={s.trendValue}>{money(m.total)}</Text></View>)}</Card>
