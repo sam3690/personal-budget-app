@@ -63,16 +63,14 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
     if (fill === undefined || percentage <= 0 || waveWidth <= 0) return;
     waveMotion.setValue(0);
     const animation = Animated.loop(Animated.timing(waveMotion, {
-      toValue: 1,
-      duration: 6500,
-      easing: Easing.linear,
-      useNativeDriver: true,
+      toValue: 1, duration: 7200, easing: Easing.linear, useNativeDriver: true,
     }));
     animation.start();
     return () => animation.stop();
   }, [fill, percentage, waveMotion, waveWidth]);
 
   const waveTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth] });
+  const secondaryTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth * 0.72] });
 
   return <Animated.View style={[{ marginTop: 10, opacity, transform: [{ translateY: lift }] }, style]}>
     <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
@@ -80,13 +78,20 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
       {fill !== undefined && <Animated.View
         pointerEvents="none"
         onLayout={(event) => setWaveWidth(event.nativeEvent.layout.width)}
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: liquid.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: fillColor }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: liquid.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), overflow: 'hidden' }}
       >
-        {waveWidth > 0 && <Animated.View style={{ position: 'absolute', top: -8, left: 0, width: waveWidth * 2, height: 16, transform: [{ translateX: waveTranslate }] }}>
-          <Svg width="100%" height="100%" viewBox="0 0 200 16" preserveAspectRatio="none">
-            <Path d="M0 8 Q12.5 0 25 8 T50 8 T75 8 T100 8 T125 8 T150 8 T175 8 T200 8 V16 H0Z" fill={fillColor} />
-          </Svg>
-        </Animated.View>}
+        {waveWidth > 0 && <>
+          <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: waveTranslate }] }}>
+            <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+              <Path d="M0 15 Q12.5 2 25 15 T50 15 T75 15 T100 15 T125 15 T150 15 T175 15 T200 15 V100 H0Z" fill={fillColor}/>
+            </Svg>
+          </Animated.View>
+          <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: secondaryTranslate }] }}>
+            <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+              <Path d="M0 21 Q12.5 10 25 21 T50 21 T75 21 T100 21 T125 21 T150 21 T175 21 T200 21 Q187.5 34 175 28 T150 28 T125 28 T100 28 T75 28 T50 28 T25 28 T0 28Z" fill="rgba(255,255,255,0.10)"/>
+            </Svg>
+          </Animated.View>
+        </>}
       </Animated.View>}
       <View style={{ position: 'relative', zIndex: 1 }}>{children}</View>
     </View>
