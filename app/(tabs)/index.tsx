@@ -1,11 +1,13 @@
-import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Pressable, useRef } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
-import { Screen, money, WaveCard, SectionTitle } from '@/components/ui';
+import { Screen, money, WaveCard, SectionTitle, useResetScrollOnFocus } from '@/components/ui';
 import { colors, mascots, fontBold, fontLight } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function Home() {
+ const scrollRef = useRef<ScrollView>(null);
+ useResetScrollOnFocus(scrollRef);
  const {monthlyIncome,salaryOverrides,payrollByMonth,transactions,categories,savingsEntries,mascot,setMascot}=useBudget();
  if(mascot===null) return <Screen><View style={s.onboard}>
   <Text style={s.onboardEyebrow}>A FRESH START</Text>
@@ -30,7 +32,7 @@ export default function Home() {
  const top=categories.filter(c=>c.kind==='expense').map(c=>({...c,actual:expenses.filter(t=>t.categoryId===c.id).reduce((a,t)=>a+t.amount,0)})).filter(c=>c.actual>0).sort((a,b)=>b.actual-a.actual).slice(0,3);
  const recent=monthTx.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
  const buddy=mascots[mascot??1];
- return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+ return <Screen><ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
   <View style={s.top}><View><Text style={s.hello}>HELLO THERE</Text><Text style={s.greeting}>Make today <Text style={s.bold}>yours.</Text></Text></View><Pressable onPress={()=>setMascot(((mascot??1)+1)%mascots.length)} style={s.buddy}><Text style={s.buddyFace}>{buddy.face}</Text></Pressable></View>
   <View style={s.rule}><View style={s.ruleNumber}><Text style={s.ruleNo}>67</Text></View><View style={{flex:1}}><Text style={s.ruleTitle}>SET YOUR RULES</Text><Text style={s.ruleSub}>A little plan makes room for good things.</Text></View><Link href="/(tabs)/budget" asChild><Pressable style={s.ruleArrow}><Ionicons name="arrow-forward" size={16} color={colors.ink}/></Pressable></Link></View>
   <WaveCard color={colors.purple} style={s.wave}>
