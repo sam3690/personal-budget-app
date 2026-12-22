@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View, Pressable, useRef } from 'react-native';
+import React, { useRef } from 'react';
+import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { Screen, money, WaveCard, SectionTitle, useResetScrollOnFocus } from '@/components/ui';
