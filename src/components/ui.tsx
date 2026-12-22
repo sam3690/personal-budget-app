@@ -38,9 +38,11 @@ export function Card({ children, style }: React.PropsWithChildren<{ style?: Styl
   return <View style={[s.card, style]}>{children}</View>;
 }
 
-export function WaveCard({ color = colors.accent, children, style, padding = 20 }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number }>) {
+export function WaveCard({ color = colors.accent, children, style, padding = 20, fill, fillColor = 'rgba(255,255,255,0.19)' }: React.PropsWithChildren<{ color?: string; style?: StyleProp<ViewStyle>; padding?: number; fill?: number; fillColor?: string }>) {
   const opacity = useRef(new Animated.Value(0)).current;
   const lift = useRef(new Animated.Value(12)).current;
+  const liquid = useRef(new Animated.Value(0)).current;
+  const percentage = Math.max(0, Math.min(100, Number.isFinite(fill ?? 0) ? fill ?? 0 : 0));
   useFocusEffect(useCallback(() => {
     opacity.setValue(0); lift.setValue(12);
     const animation = Animated.parallel([
@@ -49,9 +51,17 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20 
     ]);
     animation.start(); return () => animation.stop();
   }, [opacity, lift]));
+  useEffect(() => {
+    Animated.timing(liquid, { toValue: percentage, duration: 850, useNativeDriver: false }).start();
+  }, [liquid, percentage]);
   return <Animated.View style={[{ marginTop: 10, opacity, transform: [{ translateY: lift }] }, style]}>
     <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
-    <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>{children}</View>
+    <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
+      {fill !== undefined && <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: liquid.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: fillColor }}>
+        <Svg width="100%" height={16} viewBox="0 0 100 16" preserveAspectRatio="none" style={{ position: 'absolute', top: -8 }}><Path d="M0 8 Q12 0 25 8 T50 8 T75 8 T100 8 V16 H0Z" fill={fillColor}/></Svg>
+      </Animated.View>}
+      <View style={{ position: 'relative', zIndex: 1 }}>{children}</View>
+    </View>
   </Animated.View>;
 }
 
