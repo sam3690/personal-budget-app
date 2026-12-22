@@ -7,7 +7,7 @@ import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function SavingsScreen(){
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const {savingsGoals,savingsEntries,addSavingsGoal,updateSavingsGoal,deleteSavingsGoal,addSavingsEntry,deleteSavingsEntry}=useBudget();
  const [goalName,setGoalName]=useState(''),[target,setTarget]=useState(''),[starting,setStarting]=useState('0'),[editing,setEditing]=useState<string|null>(null),[goalId,setGoalId]=useState(savingsGoals[0]?.id??''),[entryAmount,setEntryAmount]=useState(''),[entryKind,setEntryKind]=useState<'contribution'|'withdrawal'>('contribution'),[entryNote,setEntryNote]=useState('');
