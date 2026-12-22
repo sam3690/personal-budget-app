@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { colors, fontBold, fontLight } from '@/theme';
 
-export function useResetScrollOnFocus(ref: React.RefObject<ScrollView | null>) {
+export function useResetScrollOnFocus(ref: React.RefObject<React.ComponentRef<typeof ScrollView> | null>) {
   useFocusEffect(useCallback(() => {
     ref.current?.scrollTo({ y: 0, animated: false });
   }, [ref]));
