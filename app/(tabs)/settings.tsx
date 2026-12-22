@@ -9,7 +9,7 @@ import { useBudget } from '@/store/budget-context';
 import { exportBudgetWorkbook } from '@/utils/export-budget';
 
 export default function SettingsScreen(){
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const budgetData=useBudget();
  const {monthlyIncome,salaryOverrides,payrollByMonth,warningPercent,paymentMethods,updateIncome,setSalaryOverride,setPayrollMonth,setWarningPercent,setPaymentMethods}=budgetData;
