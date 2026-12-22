@@ -6,7 +6,7 @@ import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function ReportsScreen(){
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const {transactions,categories,monthlyIncome,salaryOverrides,payrollByMonth}=useBudget();
  const [monthOffset,setMonthOffset]=useState(0);
