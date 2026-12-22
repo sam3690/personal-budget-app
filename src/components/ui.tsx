@@ -58,7 +58,7 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
     <Svg width="100%" height={18} viewBox="0 0 100 18" preserveAspectRatio="none"><Path fill={color} d="M0 18V10Q0 1 9 2C30 5 40 15 62 11S90 0 100 9V18Z" /></Svg>
     <View style={{ backgroundColor: color, marginTop: -1, padding, paddingTop: 5, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' }}>
       {fill !== undefined && <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: liquid.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), backgroundColor: fillColor }}>
-        <Svg width="100%" height={16} viewBox="0 0 100 16" preserveAspectRatio="none" style={{ position: 'absolute', top: 0 }}><Path d="M0 8 Q12 0 25 8 T50 8 T75 8 T100 8 V16 H0Z" fill={fillColor}/></Svg>
+        <Svg width="100%" height={16} viewBox="0 0 100 16" preserveAspectRatio="none" style={{ position: 'absolute', top: -8 }}><Path d="M0 8 Q12 0 25 8 T50 8 T75 8 T100 8 V16 H0Z" fill={fillColor}/></Svg>
       </Animated.View>}
       <View style={{ position: 'relative', zIndex: 1 }}>{children}</View>
     </View>
