@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View, useRef } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, Field, PageTitle, Progress, Screen, WaveCard, money } from '@/components/ui';
+import { Button, Card, Field, PageTitle, Progress, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 
 export default function SavingsScreen(){
+ const scrollRef = useRef<ScrollView>(null);
+ useResetScrollOnFocus(scrollRef);
  const {savingsGoals,savingsEntries,addSavingsGoal,updateSavingsGoal,deleteSavingsGoal,addSavingsEntry,deleteSavingsEntry}=useBudget();
  const [goalName,setGoalName]=useState(''),[target,setTarget]=useState(''),[starting,setStarting]=useState('0'),[editing,setEditing]=useState<string|null>(null),[goalId,setGoalId]=useState(savingsGoals[0]?.id??''),[entryAmount,setEntryAmount]=useState(''),[entryKind,setEntryKind]=useState<'contribution'|'withdrawal'>('contribution'),[entryNote,setEntryNote]=useState('');
  const totals=savingsGoals.map(g=>{const entries=savingsEntries.filter(e=>e.goalId===g.id),contributed=entries.filter(e=>e.kind==='contribution').reduce((a,e)=>a+e.amount,0),withdrawn=entries.filter(e=>e.kind==='withdrawal').reduce((a,e)=>a+e.amount,0);return {...g,balance:g.startingBalance+contributed-withdrawn,contributed,withdrawn};});
  const total=totals.reduce((a,g)=>a+g.balance,0),targetTotal=totals.reduce((a,g)=>a+g.target,0);
  const saveGoal=()=>{const t=Number(target),b=Number(starting);if(!goalName.trim()||!Number.isFinite(t)||t<0||!Number.isFinite(b)||b<0){Alert.alert('Check goal','Enter a name and valid amounts.');return;}const data={name:goalName.trim(),target:t,startingBalance:b};if(editing)updateSavingsGoal(editing,data);else addSavingsGoal(data);setGoalName('');setTarget('');setStarting('0');setEditing(null);};
  const saveEntry=()=>{const n=Number(entryAmount);if(!goalId||!Number.isFinite(n)||n<=0){Alert.alert('Check entry','Choose a goal and enter a valid amount.');return;}const goal=totals.find(g=>g.id===goalId);if(entryKind==='withdrawal'&&goal&&n>goal.balance){Alert.alert('Insufficient balance','Withdrawal cannot exceed this goal balance.');return;}addSavingsEntry({goalId,amount:n,kind:entryKind,notes:entryNote});setEntryAmount('');setEntryNote('');};
- return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+ return <Screen><ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
   <PageTitle eyebrow="FUTURE YOU WILL THANK YOU" title="Savings" subtitle="Small, consistent steps add up."/>
   <WaveCard color={colors.sage} style={s.hero}><View style={s.heroIcon}><Ionicons name="leaf" size={20} color={colors.accent}/></View><Text style={s.label}>TOTAL SAVINGS BALANCE</Text><Text style={s.total}>{money(total)}</Text><View style={s.heroBottom}><Text style={s.heroMeta}>{savingsGoals.length} active goals</Text><Text style={s.heroMeta}>{targetTotal?Math.round(total/targetTotal*100):0}% of combined targets</Text></View><Progress value={targetTotal?total/targetTotal*100:0}/></WaveCard>
   <View style={s.section}><Text style={s.heading}>Your goals</Text><Text style={s.count}>{totals.length} GOALS</Text></View>
