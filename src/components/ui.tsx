@@ -1,9 +1,15 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, type TextInputProps, type StyleProp, type ViewStyle, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { colors, fontBold, fontLight } from '@/theme';
+
+export function useResetScrollOnFocus(ref: React.RefObject<ScrollView | null>) {
+  useFocusEffect(useCallback(() => {
+    ref.current?.scrollTo({ y: 0, animated: false });
+  }, [ref]));
+}
 
 export function Screen({ children }: React.PropsWithChildren) {
   const opacity = useRef(new Animated.Value(0)).current;
