@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, useRef } from 'react-native';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, Field, PageTitle, Screen, WaveCard, money } from '@/components/ui';
+import { Button, Card, Field, PageTitle, Screen, WaveCard, money, useResetScrollOnFocus } from '@/components/ui';
 import { colors, fontBold } from '@/theme';
 import { useBudget } from '@/store/budget-context';
 import { exportBudgetWorkbook } from '@/utils/export-budget';
 
 export default function SettingsScreen(){
+ const scrollRef = useRef<ScrollView>(null);
+ useResetScrollOnFocus(scrollRef);
  const budgetData=useBudget();
  const {monthlyIncome,salaryOverrides,payrollByMonth,warningPercent,paymentMethods,updateIncome,setSalaryOverride,setPayrollMonth,setWarningPercent,setPaymentMethods}=budgetData;
  const [exporting,setExporting]=useState(false);
@@ -21,7 +23,7 @@ export default function SettingsScreen(){
  const save=()=>{const n=Number(income),w=Number(warning);if(!Number.isSafeInteger(n)||n<=0||!Number.isFinite(w)||w<1||w>100){Alert.alert('Invalid settings','Income must be positive and warning threshold 1–100%.');return;}const list=methods.split('\n').map(x=>x.trim()).filter(Boolean);if(!list.length){Alert.alert('Payment methods','Keep at least one payment method.');return;}updateIncome(n);setWarningPercent(w);setPaymentMethods([...new Set(list)]);Alert.alert('Saved','Settings updated on this device.');};
  const savePayroll=()=>{const d=Number(deduction),r=Number(reimbursement);if(!Number.isSafeInteger(d)||d<0||!Number.isSafeInteger(r)||r<0){Alert.alert('Invalid payroll amounts','Enter non-negative whole amounts.');return;}setPayrollMonth(month,{groceryDeduction:d,reimbursementExpected:r,reimbursementReceived:received});Alert.alert('Saved','Payroll and reimbursement details updated.');};
  const saveOverride=()=>{if(!override.trim()){setSalaryOverride(month,null);Alert.alert('Override cleared','Baseline salary will be used this month.');return;}const n=Number(override);if(!Number.isSafeInteger(n)||n<=0){Alert.alert('Invalid override','Enter a positive whole amount.');return;}setSalaryOverride(month,n);Alert.alert('Saved','Monthly salary updated.');};
- return <Screen><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
+ return <Screen><ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets>
   <PageTitle eyebrow="MAKE IT YOURS" title="Settings" subtitle="Tune your budget and how you track money."/>
   <WaveCard color={colors.purple} style={s.profile}><View style={s.profileIcon}><Ionicons name="person-outline" size={22} color={colors.ink}/></View><View style={{flex:1}}><Text style={s.profileTitle}>PocketBudget</Text><Text style={s.profileSub}>Personal finance workspace</Text></View><View style={s.local}><View style={s.dot}/><Text style={s.localText}>ON DEVICE</Text></View></WaveCard>
   <Text style={s.heading}>Income preferences</Text><Card><Text style={s.label}>BASELINE TAKE-HOME · PKR</Text><Field value={income} onChangeText={setIncome} keyboardType="number-pad" placeholder="47000"/><Text style={s.help}>Used for months without an override. Enter take-home pay, not gross salary.</Text><Button title="Save baseline income" onPress={save}/></Card>
