@@ -94,6 +94,7 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
   }, [isAndroid, fill, percentage, cardSize.width, cardSize.height, androidWaveMotion]);
 
   const waveTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth] });
+  const secondaryTranslate = waveMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -waveWidth * 0.72] });
   const androidWaveTranslate = androidWaveMotion.interpolate({
     inputRange: [0, 1],
     outputRange: [0, -cardSize.width],
@@ -164,7 +165,7 @@ export function WaveCard({ color = colors.accent, children, style, padding = 20,
                 <Path d="M0 12 Q12.5 7 25 12 T50 12 T75 12 T100 12 T125 12 T150 12 T175 12 T200 12 V100 H0Z" fill={fillColor}/>
               </Svg>
             </Animated.View>
-            <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: waveTranslate }] }}>
+            <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: waveWidth * 2, height: '100%', transform: [{ translateX: secondaryTranslate }] }}>
               <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
                 <Path d="M0 20 Q12.5 17 25 20 T50 20 T75 20 T100 20 T125 20 T150 20 T175 20 T200 20 V100 H0Z" fill="rgba(255,255,255,0.10)"/>
               </Svg>
