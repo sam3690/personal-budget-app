@@ -9,7 +9,7 @@ import { useBudget } from '@/store/budget-context';
 const keyOf=(date:Date)=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 const fromKey=(key:string)=>{const [year,month,day]=key.split('-').map(Number);return new Date(year,month-1,day,12);};
 export default function CalendarScreen(){
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const {plannedExpenses,categories,addPlannedExpense,deletePlannedExpense,payPlannedExpense}=useBudget();
  const today=new Date();
