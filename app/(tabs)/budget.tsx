@@ -8,7 +8,7 @@ import { useBudget } from '@/store/budget-context';
 
 const swatches=[...new Set([colors.accent,colors.blue,colors.purple,colors.pink,colors.orange,colors.teal,colors.warning])];
 export default function BudgetScreen(){
- const scrollRef = useRef<ScrollView>(null);
+ const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
  useResetScrollOnFocus(scrollRef);
  const {categories,transactions,warningPercent,addCategory,updateCategory,deleteCategory}=useBudget();
  const [name,setName]=useState('');const [amount,setAmount]=useState('');const [editing,setEditing]=useState<string|null>(null);const [categoryColor,setCategoryColor]=useState(swatches[0]);
