@@ -13,7 +13,12 @@ const tabIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
   calendar: 'calendar-outline',
 };
 
-type FloatingBarProps = {\n  state: { routes: Array<{ key: string; name: string }>; index: number };\n  descriptors: Record<string, { options: { tabBarLabel?: string | ((args: any) => React.ReactNode); title?: string; tabBarAccessibilityLabel?: string; tabBarButtonTestID?: string } }>;\n};\n\nfunction FloatingNotchBar({ state, descriptors }: FloatingBarProps) {
+type FloatingBarProps = {
+  state: { routes: Array<{ key: string; name: string }>; index: number };
+  descriptors: Record<string, { options: { tabBarLabel?: string | ((args: any) => React.ReactNode); title?: string; tabBarAccessibilityLabel?: string; tabBarButtonTestID?: string } }>;
+};
+
+function FloatingNotchBar({ state, descriptors }: FloatingBarProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const tabPaths: Record<string, Href> = {
