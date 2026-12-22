@@ -74,7 +74,9 @@ export function SectionTitle({ children, action }: React.PropsWithChildren<{ act
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 18 },
+  // Reserve space for the floating five-tab dock (66px high + bottom safe area + breathing room).
+  // This keeps the final list row and form actions scrollable above the dock on iPhones.
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 18, paddingBottom: 112 },
   pageTitle: { marginBottom: 19, paddingTop: 5 },
   eyebrow: { color: colors.sage, fontSize: 10, letterSpacing: 1.8, fontWeight: '900', marginBottom: 5 },
   title: { color: colors.ink, fontFamily: fontLight, fontSize: 40, lineHeight: 46 },
